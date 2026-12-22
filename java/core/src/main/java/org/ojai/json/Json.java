@@ -102,10 +102,13 @@ public final class Json {
    */
   public static Document newDocument(@NonNullable String jsonString)
       throws DecodingException {
-    try {
-      InputStream jsonStream =
-          new ByteArrayInputStream(JsonUtils.getBytes(jsonString));
-      return newDocumentStream(jsonStream).iterator().next();
+    try (InputStream jsonStream = new ByteArrayInputStream(JsonUtils.getBytes(jsonString));
+         DocumentStream stream = newDocumentStream(jsonStream)) {
+      java.util.Iterator<Document> it = stream.iterator();
+      if (!it.hasNext()) {
+        throw new DecodingException("Input JSON string contains no documents.");
+      }
+      return it.next();
     } catch (DecodingException e) {
       throw e;
     } catch (Exception e) {
@@ -134,13 +137,25 @@ public final class Json {
    */
   public static DocumentReader newDocumentReader(@NonNullable String jsonString)
       throws DecodingException {
+    DocumentStream stream = null;
     try {
       InputStream jsonStream =
           new ByteArrayInputStream(JsonUtils.getBytes(jsonString));
-      return newDocumentStream(jsonStream).documentReaders().iterator().next();
+      stream = newDocumentStream(jsonStream);
+      java.util.Iterator<DocumentReader> it = stream.documentReaders().iterator();
+      if (!it.hasNext()) {
+        throw new DecodingException("Input JSON string contains no documents.");
+      }
+      return it.next();
     } catch (DecodingException e) {
+      if (stream != null) {
+        stream.close();
+      }
       throw e;
     } catch (Exception e) {
+      if (stream != null) {
+        stream.close();
+      }
       throw new DecodingException(e);
     }
   }
@@ -199,6 +214,9 @@ public final class Json {
   public static String toJsonString(@NonNullable DocumentReader r, @NonNullable JsonOptions options) {
     JsonDocumentBuilder builder = new JsonDocumentBuilder().setJsonOptions(options);
     EventType e = r.next();
+    if (e == null) {
+      throw new DecodingException("DocumentReader yielded no events.");
+    }
     switch (e) {
     case START_MAP:
       builder.addNewMap();
