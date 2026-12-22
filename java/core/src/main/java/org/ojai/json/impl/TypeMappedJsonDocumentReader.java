@@ -38,6 +38,8 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
 
   private final Map<FieldPath, Type> typeMap;
   private final Stack<Object> fieldSegmentStack = new Stack<Object>();
+  private static final Object ARRAY_MAP_MARKER = new Object();
+  private int arrayMapDepth = 0;
 
   private FieldPath currentFieldPath = null;
   private String currentFieldName;
@@ -62,23 +64,29 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
 
   @Override
   public EventType next() {
+    boolean parentWasInMap = inMap();
     EventType et = super.next();
     if (et != null) {
       switch (et) {
       case END_MAP:
         if (!fieldSegmentStack.isEmpty()) {
-          fieldSegmentStack.pop();
+          if (fieldSegmentStack.pop() == ARRAY_MAP_MARKER) {
+            arrayMapDepth--;
+          }
         }
         break;
       default:
-        if (inMap()) {
+        if (et == EventType.START_MAP) {
+          if (!parentWasInMap) {
+            fieldSegmentStack.push(ARRAY_MAP_MARKER);
+            arrayMapDepth++;
+          } else if (getFieldName() != null) {
+            fieldSegmentStack.push(getFieldName());
+          }
+        } else if (inMap() && arrayMapDepth == 0) {
           currentFieldName = getFieldName();
           calculateCurrentFieldPath();
-          if (et == EventType.START_MAP) {
-            if (currentFieldName != null) {
-              fieldSegmentStack.push(currentFieldName);
-            }
-          } else {
+          if (currentFieldPath != null) {
             Type mappedType = typeMap.get(currentFieldPath);
             if (mappedType != null) {
               Type currentFieldType = mappedType;
@@ -214,8 +222,10 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
     switch (oldEvt) {
     case BYTE: case SHORT: case INT: case LONG:
       return getCurrentLongValue() != 0;
-    case FLOAT: case DOUBLE:
-      return getCurrentDoubleValue() != 0;
+    case FLOAT: case DOUBLE: {
+      double d = getCurrentDoubleValue();
+      return !Double.isNaN(d) && d != 0.0;
+    }
     case STRING:
       return Boolean.valueOf((String)getCurrentObj());
     default:

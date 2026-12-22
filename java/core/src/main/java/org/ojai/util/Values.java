@@ -166,7 +166,8 @@ public class Values {
       break;
     default:
       if (value.getType().isNumeric()) {
-        return 0.0 != asNumber(value).doubleValue();
+        double d = asNumber(value).doubleValue();
+        return !Double.isNaN(d) && 0.0 != d;
       }
       // falls through to throw TypeException
     }
