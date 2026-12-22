@@ -215,4 +215,19 @@ public class TestTypeMappedJsonDocumentReader extends BaseTest {
     }
   }
 
+  @Test
+  public void testSpecialCharsInFieldNameDoNotSpoofPath() throws IOException {
+    Map<FieldPath, Value.Type> fieldPathTypeMap = Maps.newHashMap();
+    fieldPathTypeMap.put(FieldPath.parseFrom("foo.bar"), Value.Type.INT);
+    String json = "{\"foo`.`bar\":\"not-an-int\",\"foo\":{\"bar\":\"42\"}}";
+    try (InputStream in = new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+         DocumentStream stream = Json.newDocumentStream(in, fieldPathTypeMap)) {
+      Document doc = stream.iterator().next();
+      assertEquals(Type.STRING, doc.getValue(FieldPath.parseFrom("`foo\\`.\\`bar`")).getType());
+      assertEquals("not-an-int", doc.getString(FieldPath.parseFrom("`foo\\`.\\`bar`")));
+      assertEquals(Type.INT, doc.getValue("foo.bar").getType());
+      assertEquals(42, doc.getInt("foo.bar"));
+    }
+  }
+
 }

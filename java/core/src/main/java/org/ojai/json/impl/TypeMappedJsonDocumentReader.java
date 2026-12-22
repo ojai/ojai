@@ -23,6 +23,7 @@ import java.util.Stack;
 
 import org.ojai.FieldPath;
 import org.ojai.FieldSegment;
+import org.ojai.FieldSegment.NameSegment;
 import org.ojai.Value.Type;
 import org.ojai.annotation.API;
 import org.ojai.exceptions.DecodingException;
@@ -259,15 +260,18 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
   }
 
   private void calculateCurrentFieldPath() {
-    StringBuilder sb = new StringBuilder();
-    for (Object field : fieldSegmentStack) {
-      if (field instanceof Number) {
-        sb.append('[').append(field).append(']');
-      } else {
-        sb.append('`').append(field).append('`').append('.');
+    if (currentFieldName == null) {
+      currentFieldPath = null;
+      return;
+    }
+    NameSegment seg = new NameSegment(currentFieldName, null, true);
+    for (int i = fieldSegmentStack.size() - 1; i >= 0; i--) {
+      Object field = fieldSegmentStack.get(i);
+      if (field instanceof String) {
+        seg = new NameSegment((String) field, seg, true);
       }
     }
-    currentFieldPath = FieldPath.parseFrom(sb.append('`').append(currentFieldName).append('`').toString());
+    currentFieldPath = new FieldPath(seg);
   }
 
 }
