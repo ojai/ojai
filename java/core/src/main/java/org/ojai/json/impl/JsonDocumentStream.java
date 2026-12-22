@@ -34,6 +34,8 @@ import org.ojai.json.Events;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import org.ojai.util.impl.OjaiLimits;
 
 @API.Internal
 public class JsonDocumentStream implements DocumentStream {
@@ -55,7 +57,11 @@ public class JsonDocumentStream implements DocumentStream {
     this.eventDelegate = eventDelegate;
     this.fieldPathTypeMap = fieldPathTypeMap;
     try {
-      JsonFactory jFactory = new JsonFactory();
+      JsonFactory jFactory = JsonFactory.builder()
+          .streamReadConstraints(StreamReadConstraints.builder()
+              .maxNestingDepth(OjaiLimits.MAX_NESTING_DEPTH)
+              .build())
+          .build();
       /* setting explicitly AUTO_CLOSE_SOURCE = false to ensure that
        * jsonParser.close() do not close the underlying inputstream.
        * It has to be closed by the owner of the stream.

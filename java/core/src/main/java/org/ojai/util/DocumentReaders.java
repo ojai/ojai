@@ -66,6 +66,12 @@ public class DocumentReaders {
    */
   public static Map<String, Object> encodeMap(final DocumentReader dr)
       throws EncodingException, TypeException {
+    return encodeMap(dr, 1);
+  }
+
+  private static Map<String, Object> encodeMap(final DocumentReader dr, int depth)
+      throws EncodingException, TypeException {
+    OjaiLimits.checkNestingDepth(depth);
     EventType event = dr.getCurrentEvent();
     if (event != EventType.START_MAP) {
       throw new EncodingException("DocumentReader must be at START_MAP, found: " + event);
@@ -79,12 +85,12 @@ public class DocumentReaders {
         }
         switch (event) {
         case START_MAP:
-          docMap.put(dr.getFieldName(), encodeMap(dr));
+          docMap.put(dr.getFieldName(), encodeMap(dr, depth + 1));
           break;
         case END_MAP: // end of current map
           return docMap;
         case START_ARRAY:
-          docMap.put(dr.getFieldName(), encodeArray(dr));
+          docMap.put(dr.getFieldName(), encodeArray(dr, depth + 1));
           break;
         case END_ARRAY:
           throw new EncodingException("END_ARRAY was not expected in encodeMap()");
@@ -107,6 +113,12 @@ public class DocumentReaders {
    */
   public static List<Object> encodeArray(final DocumentReader dr)
       throws EncodingException, TypeException {
+    return encodeArray(dr, 1);
+  }
+
+  private static List<Object> encodeArray(final DocumentReader dr, int depth)
+      throws EncodingException, TypeException {
+    OjaiLimits.checkNestingDepth(depth);
     EventType event = dr.getCurrentEvent();
     if (event != EventType.START_ARRAY) {
       throw new EncodingException("DocumentReader must be at START_ARRAY, found: " + event);
@@ -125,10 +137,10 @@ public class DocumentReaders {
       case END_ARRAY:
         return objList;
       case START_MAP:
-        lastIndex = addToArrayList(objList, encodeMap(dr), lastIndex, dr.getArrayIndex());
+        lastIndex = addToArrayList(objList, encodeMap(dr, depth + 1), lastIndex, dr.getArrayIndex());
         break;
       case START_ARRAY:
-        lastIndex = addToArrayList(objList, encodeArray(dr), lastIndex, dr.getArrayIndex());
+        lastIndex = addToArrayList(objList, encodeArray(dr, depth + 1), lastIndex, dr.getArrayIndex());
         break;
       default:
         lastIndex = addToArrayList(objList, encodeValue(dr), lastIndex, dr.getArrayIndex());

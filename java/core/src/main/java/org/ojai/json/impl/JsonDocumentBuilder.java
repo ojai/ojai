@@ -468,16 +468,17 @@ public class JsonDocumentBuilder implements DocumentBuilder {
     return this;
   }
 
-  private JsonDocumentBuilder iterDocument(Iterator<Entry<String, Value>> it) {
+  private JsonDocumentBuilder iterDocument(Iterator<Entry<String, Value>> it, int depth) {
+    OjaiLimits.checkNestingDepth(depth);
     while (it.hasNext()) {
       Entry<String, Value> kv = it.next();
       String key = kv.getKey();
       Value value = kv.getValue();
       if (value.getType() == MAP) {
         putNewMap(key);
-        iterDocument(((Document) value).iterator());
+        iterDocument(((Document) value).iterator(), depth + 1);
       } else if (value.getType() == ARRAY) {
-        putArray(key, value.getList());
+        putArray(key, value.getList(), depth + 1);
       } else {
         // process element.
         put(key, value);
@@ -499,7 +500,7 @@ public class JsonDocumentBuilder implements DocumentBuilder {
     preparePut();
     Iterator<Entry<String, Value>> it = value.iterator();
     putNewMap(field);
-    return iterDocument(it);
+    return iterDocument(it, ctxStack.size());
   }
 
   @Override
@@ -794,7 +795,7 @@ public class JsonDocumentBuilder implements DocumentBuilder {
   public JsonDocumentBuilder add(Document value) {
     addNewMap();
     Iterator<Entry<String, Value>> it = value.iterator();
-    return iterDocument(it);
+    return iterDocument(it, ctxStack.size());
   }
 
   @Override
@@ -962,6 +963,11 @@ public class JsonDocumentBuilder implements DocumentBuilder {
 
   /* private function that adds an array as value of k-v pair */
   private JsonDocumentBuilder putArray(String field, List<Object> values) {
+    return putArray(field, values, ctxStack.size() + 1);
+  }
+
+  private JsonDocumentBuilder putArray(String field, List<Object> values, int depth) {
+    OjaiLimits.checkNestingDepth(depth);
     try {
       if (field != null) {
         checkContext(MAP);

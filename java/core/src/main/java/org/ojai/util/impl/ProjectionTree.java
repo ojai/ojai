@@ -86,6 +86,11 @@ public final class ProjectionTree implements JsonString {
   }
 
   public void addOrGetChild(final FieldSegment child) {
+    addOrGetChild(child, 1);
+  }
+
+  private void addOrGetChild(final FieldSegment child, int depth) {
+    OjaiLimits.checkNestingDepth(depth);
     final MutableFieldSegment segment = new MutableFieldSegment(child);
     ProjectionTree subTree = getChildren().get(segment);
     if (subTree == null) {
@@ -107,7 +112,7 @@ public final class ProjectionTree implements JsonString {
         subTree.handleEntireArrayProjection(child);
       }
 
-      subTree.addOrGetChild(child.getChild());
+      subTree.addOrGetChild(child.getChild(), depth + 1);
     }
   }
 

@@ -23,12 +23,33 @@ public final class OjaiLimits {
   public static final int MAX_ARRAY_INDEX =
       Integer.getInteger("org.ojai.maxArrayIndex", 100_000);
 
+  public static final int MAX_FIELD_PATH_LENGTH =
+      Integer.getInteger("org.ojai.maxFieldPathLength", 4_096);
+
+  public static final int MAX_NESTING_DEPTH =
+      Integer.getInteger("org.ojai.maxNestingDepth", 256);
+
   private OjaiLimits() {}
 
   public static void checkArrayIndex(int index) {
     if (index < 0 || index > MAX_ARRAY_INDEX) {
       throw new IllegalArgumentException(
           "Array index " + index + " is out of allowed bounds [0, " + MAX_ARRAY_INDEX + "]");
+    }
+  }
+
+  public static void checkFieldPathLength(String fieldPath) {
+    if (fieldPath.length() > MAX_FIELD_PATH_LENGTH) {
+      throw new IllegalArgumentException(
+          "FieldPath length " + fieldPath.length()
+          + " exceeds maximum allowed length " + MAX_FIELD_PATH_LENGTH);
+    }
+  }
+
+  public static void checkNestingDepth(int depth) {
+    if (depth > MAX_NESTING_DEPTH) {
+      throw new IllegalArgumentException(
+          "Nesting depth " + depth + " exceeds maximum allowed depth " + MAX_NESTING_DEPTH);
     }
   }
 

@@ -31,6 +31,7 @@ import org.ojai.antlr4.FieldPathLexer;
 import org.ojai.antlr4.FieldPathParser;
 import org.ojai.json.JsonOptions;
 import org.ojai.util.Fields;
+import org.ojai.util.impl.OjaiLimits;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,12 +65,15 @@ public final class FieldPath implements Comparable<FieldPath>, Iterable<FieldSeg
     } else if (fieldPath.isEmpty()) {
       return EMPTY;
     }
+    OjaiLimits.checkFieldPathLength(fieldPath);
+    checkFieldPathDepth(fieldPath);
 
     FieldPath fp = null;
     if ((fp = fieldPathCache.getIfPresent(fieldPath)) == null) {
       try {
-        CommonTokenStream tokens = new CommonTokenStream(
-            new FieldPathLexer(CharStreams.fromString(fieldPath)));
+        FieldPathLexer lexer = new FieldPathLexer(CharStreams.fromString(fieldPath));
+        lexer.removeErrorListeners();
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
         FieldPathErrorListener listener = new FieldPathErrorListener();
         FieldPathParser parser = new FieldPathParser(tokens);
         parser.removeErrorListeners();
@@ -80,6 +84,10 @@ public final class FieldPath implements Comparable<FieldPath>, Iterable<FieldSeg
           throw new IllegalArgumentException(
               "'" + fieldPath + "' is not a valid FieldPath: "
               + listener.getErrorMsg(), listener.getException());
+        }
+        int segDepth = 0;
+        for (FieldSegment seg = fp.rootSegment; seg != null; seg = seg.getChild()) {
+          OjaiLimits.checkNestingDepth(++segDepth);
         }
         fieldPathCache.put(fieldPath, fp);
       } catch (RecognitionException e) {
@@ -268,6 +276,31 @@ public final class FieldPath implements Comparable<FieldPath>, Iterable<FieldSeg
       aseg = aseg.getChild();
     }
     return fseg;
+  }
+
+  /**
+   * Fast pre-parse depth guard bounding right-recursion inside ANTLR's generated parser.
+   */
+  private static void checkFieldPathDepth(String fieldPath) {
+    int segments = 1;
+    boolean inEscape = false;
+    char quoteChar = 0;
+    for (int i = 0; i < fieldPath.length(); i++) {
+      char ch = fieldPath.charAt(i);
+      if (inEscape) {
+        inEscape = false;
+      } else if (ch == '\\') {
+        inEscape = true;
+      } else if (quoteChar != 0) {
+        if (ch == quoteChar) {
+          quoteChar = 0;
+        }
+      } else if (ch == '"' || ch == '`') {
+        quoteChar = ch;
+      } else if (ch == '.' || ch == '[') {
+        OjaiLimits.checkNestingDepth(++segments);
+      }
+    }
   }
 
   /**
