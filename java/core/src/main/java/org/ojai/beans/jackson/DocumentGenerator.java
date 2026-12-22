@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Stack;
 
 import org.ojai.Document;
@@ -217,16 +218,22 @@ public class DocumentGenerator extends JsonGenerator {
 
   @Override
   public void writeNumber(String value) throws IOException {
-    if (value.contains(".")) {
-      writeNumber(Double.valueOf(value));
+    if (value.indexOf('.') >= 0 || value.indexOf('e') >= 0 || value.indexOf('E') >= 0) {
+      writeNumber(org.ojai.util.Values.parseBigDecimal(value));
     } else {
-      writeNumber(Long.valueOf(value));
+      try {
+        writeNumber(Long.parseLong(value));
+      } catch (NumberFormatException e) {
+        writeNumber(org.ojai.util.Values.parseBigDecimal(value));
+      }
     }
   }
 
   @Override
   public void writeObject(Object value) throws IOException {
-    if (value instanceof Byte) {
+    if (value == null) {
+      writeNull();
+    } else if (value instanceof Byte) {
       if (inMap()) {
         b.put(currFieldName, ((Byte) value).byteValue());
       } else {
@@ -303,7 +310,7 @@ public class DocumentGenerator extends JsonGenerator {
   @Override
   public void writeUTF8String(byte[] text, int offset, int length)
       throws IOException {
-    writeString(new String(text, offset, length, "UTF-8"));
+    writeString(new String(text, offset, length, StandardCharsets.UTF_8));
   }
 
   @Override
