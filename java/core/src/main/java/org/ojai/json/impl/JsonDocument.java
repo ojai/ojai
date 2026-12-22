@@ -292,7 +292,7 @@ public class JsonDocument extends JsonValue implements Document, Map<String, Obj
 
     // if this is the last path then return the value at this key in map
     if (field.isLastPath()) {
-      getRootMap().remove(kv.key);
+      getRootMap().remove(key);
       return null;
     }
 
@@ -633,10 +633,7 @@ public class JsonDocument extends JsonValue implements Document, Map<String, Obj
 
   @Override
   public DocumentReader asReader() {
-    if (jsonDocumentReader == null) {
-      return new JsonDOMDocumentReader(this);
-    }
-    return jsonDocumentReader;
+    return new JsonDOMDocumentReader(this);
   }
 
   @Override
