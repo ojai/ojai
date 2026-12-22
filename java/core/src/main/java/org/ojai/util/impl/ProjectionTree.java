@@ -146,7 +146,7 @@ public final class ProjectionTree implements JsonString {
 
   @Override
   public String asJsonString() {
-    return "{\"fieldSegment\": " + fieldSegment.asJsonString()
+    return "{\"fieldSegment\": " + (fieldSegment == null ? "null" : fieldSegment.asJsonString())
             + ", \"isLeafSegment\": " + isLeafSegment
             + ", \"children\": " + (children == null ? "[]" : children.values())
             + "}";
