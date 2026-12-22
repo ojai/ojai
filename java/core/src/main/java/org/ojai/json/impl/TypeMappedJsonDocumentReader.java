@@ -107,13 +107,13 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
           ? convertValueToString(oldEvt, evt) : getValueAsString());
       break;
     case BYTE:
-      setCurrentLongValue(convertValueToLong(oldEvt, evt) & 0xff);
+      setCurrentLongValue((byte) convertValueToLong(oldEvt, evt));
       break;
     case SHORT:
-      setCurrentLongValue(convertValueToLong(oldEvt, evt) & 0xffff);
+      setCurrentLongValue((short) convertValueToLong(oldEvt, evt));
       break;
     case INT:
-      setCurrentLongValue(convertValueToLong(oldEvt, evt) & 0xffffffff);
+      setCurrentLongValue((int) convertValueToLong(oldEvt, evt));
       break;
     case LONG:
     case INTERVAL:

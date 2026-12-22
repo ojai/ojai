@@ -177,13 +177,13 @@ public class JsonStreamDocumentReader extends DocumentReaderBase {
         currentObjValue = parser.getText();
         break;
       case BYTE:
-        currentLongValue = getValueAsLong() & 0xff;
+        currentLongValue = (byte) getValueAsLong();
         break;
       case SHORT:
-        currentLongValue = getValueAsLong() & 0xffff;
+        currentLongValue = (short) getValueAsLong();
         break;
       case INT:
-        currentLongValue = getValueAsLong() & 0xffffffff;
+        currentLongValue = (int) getValueAsLong();
         break;
       case LONG:
         currentLongValue = getValueAsLong();
@@ -423,19 +423,22 @@ public class JsonStreamDocumentReader extends DocumentReaderBase {
   @Override
   public byte getByte() {
     checkNumericEventType();
-    return (byte) currentLongValue;
+    return (currentEvent == EventType.FLOAT || currentEvent == EventType.DOUBLE)
+        ? (byte) currentDoubleValue : (byte) currentLongValue;
   }
 
   @Override
   public short getShort() {
     checkNumericEventType();
-    return (short) currentLongValue;
+    return (currentEvent == EventType.FLOAT || currentEvent == EventType.DOUBLE)
+        ? (short) currentDoubleValue : (short) currentLongValue;
   }
 
   @Override
   public int getInt() {
     checkNumericEventType();
-    return (int) currentLongValue;
+    return (currentEvent == EventType.FLOAT || currentEvent == EventType.DOUBLE)
+        ? (int) currentDoubleValue : (int) currentLongValue;
   }
 
   @Override
