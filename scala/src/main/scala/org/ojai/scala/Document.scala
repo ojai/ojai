@@ -94,7 +94,8 @@ trait Document extends Iterable[Tuple2[String, Value]] {
   /**
     * Removes all of the entries from this document.
     */
-  def empty(): Document;
+  override def empty: Document =
+    throw new UnsupportedOperationException("empty() must be implemented by subclasses")
 
   /**
     * Sets the value of the specified fieldPath in this Document to the
