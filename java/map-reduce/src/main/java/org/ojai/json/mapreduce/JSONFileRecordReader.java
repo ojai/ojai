@@ -57,21 +57,34 @@ public class JSONFileRecordReader extends RecordReader<LongWritable, Document> {
 
   @Override
   public void close() throws IOException {
+    IOException closeErr = null;
     try {
-      documentStream.close();
+      if (documentStream != null) {
+        documentStream.close();
+      }
     } catch (Exception e) {
-      throw new IOException(
-          "Error closing document Stream in JsonFileRecordReader");
-    }
-    try {
-      if (inputStream != null) {
-        inputStream.close();
-      }
+      closeErr = new IOException(
+          "Error closing document Stream in JsonFileRecordReader", e);
     } finally {
-      if (decompressor != null) {
-        CodecPool.returnDecompressor(decompressor);
-        decompressor = null;
+      try {
+        if (inputStream != null) {
+          inputStream.close();
+        }
+      } catch (IOException e) {
+        if (closeErr == null) {
+          closeErr = e;
+        } else {
+          closeErr.addSuppressed(e);
+        }
+      } finally {
+        if (decompressor != null) {
+          CodecPool.returnDecompressor(decompressor);
+          decompressor = null;
+        }
       }
+    }
+    if (closeErr != null) {
+      throw closeErr;
     }
   }
 

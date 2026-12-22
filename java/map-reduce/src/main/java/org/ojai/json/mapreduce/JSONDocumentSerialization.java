@@ -56,10 +56,12 @@ Serialization<JsonDocument> {
 
     @Override
     public void close() throws IOException {
-      try {
-        stream.close();
-      } catch (Exception e) {
-        throw new IOException(e);
+      if (stream != null) {
+        try {
+          stream.close();
+        } catch (Exception e) {
+          throw new IOException(e);
+        }
       }
     }
 
@@ -86,7 +88,9 @@ Serialization<JsonDocument> {
 
     @Override
     public void close() throws IOException {
-      out.close();
+      if (out != null) {
+        out.close();
+      }
     }
 
     @Override
@@ -96,14 +100,13 @@ Serialization<JsonDocument> {
 
     @Override
     public void serialize(JsonDocument arg0) throws IOException {
-      writer = new JSONFileRecordWriter(out);
-      if (writer == null) {
+      if (out == null) {
         throw new IOException(
             "Output stream is not available for serialization.");
       }
-
+      writer = new JSONFileRecordWriter(out);
       DocumentReader reader = arg0.asReader();
-      Json.writeReaderToBuilder(reader, writer);
+      org.ojai.util.Documents.writeReaderToBuilder(reader, writer);
     }
 
   }
