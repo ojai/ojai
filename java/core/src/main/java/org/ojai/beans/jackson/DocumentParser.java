@@ -146,7 +146,7 @@ public class DocumentParser extends ParserMinimalBase {
         break;
       }
     }
-    _currToken = tokens.isEmpty() ? JsonToken.NOT_AVAILABLE : tokens.remove();
+    _currToken = tokens.isEmpty() ? null : tokens.remove();
     return _currToken;
   }
 
@@ -283,9 +283,9 @@ public class DocumentParser extends ParserMinimalBase {
     case LONG:
       return new BigDecimal(r.getLong());
     case FLOAT:
-      return new BigDecimal(r.getFloat());
+      return BigDecimal.valueOf(r.getFloat());
     case DOUBLE:
-      return new BigDecimal(r.getDouble());
+      return BigDecimal.valueOf(r.getDouble());
     case DECIMAL:
       return r.getDecimal();
     default:
@@ -313,7 +313,7 @@ public class DocumentParser extends ParserMinimalBase {
 
   @Override
   public byte[] getBinaryValue(Base64Variant bv) throws IOException {
-    ByteBuffer buf = r.getBinary();
+    ByteBuffer buf = r.getBinary().duplicate();
     byte[] result = new byte[buf.remaining()];
     buf.get(result);
     return result;
