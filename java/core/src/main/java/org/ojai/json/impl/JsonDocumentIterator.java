@@ -33,7 +33,7 @@ public class JsonDocumentIterator implements Iterator<Document> {
   private boolean done = false;
 
   public JsonDocumentIterator(JsonDocumentStream s) {
-    it = s.documentReaders().iterator();
+    it = s.openDocumentReadersInternal().iterator();
   }
 
   @Override

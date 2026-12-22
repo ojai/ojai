@@ -43,7 +43,6 @@ public class JsonDocumentStream implements DocumentStream {
   private final InputStream inputStream;
   private JsonParser jsonParser;
 
-  private final boolean readStarted;
   private volatile boolean iteratorOpened;
 
   private final Map<FieldPath, Type> fieldPathTypeMap;
@@ -52,7 +51,6 @@ public class JsonDocumentStream implements DocumentStream {
   public JsonDocumentStream(InputStream in,
       Map<FieldPath, Type> fieldPathTypeMap, Events.Delegate eventDelegate) {
     inputStream = in;
-    readStarted = false;
     iteratorOpened = false;
     this.eventDelegate = eventDelegate;
     this.fieldPathTypeMap = fieldPathTypeMap;
@@ -77,20 +75,24 @@ public class JsonDocumentStream implements DocumentStream {
    * Returns the current position in the underlying InputStream
    */
   public long getInputStreamPosition() {
-    return jsonParser.getTokenLocation().getByteOffset();
+    return jsonParser.currentTokenLocation().getByteOffset();
   }
 
   @Override
-  public Iterable<DocumentReader> documentReaders() {
+  public synchronized Iterable<DocumentReader> documentReaders() {
     checkStateForIteration();
     iteratorOpened = true;
     return new JsonDocumentReaderIterable(this);
   }
 
+  Iterable<DocumentReader> openDocumentReadersInternal() {
+    return new JsonDocumentReaderIterable(this);
+  }
 
   @Override
   public synchronized Iterator<Document> iterator() {
     checkStateForIteration();
+    iteratorOpened = true;
     return new JsonDocumentIterator(this);
   }
 
@@ -144,9 +146,7 @@ public class JsonDocumentStream implements DocumentStream {
   }
 
   private void checkStateForIteration() {
-    if (readStarted) {
-      throw new StreamInUseException("Can not create iterator after reading from the stream has started.");
-    } else if (iteratorOpened) {
+    if (iteratorOpened) {
       throw new StreamInUseException("An iterator has already been opened on this document stream.");
     }
   }
