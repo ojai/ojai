@@ -99,10 +99,19 @@ class JsonList extends JsonValue implements List<Object> {
     return objs.toArray();
   }
 
+  @SuppressWarnings("unchecked")
   @Override
   public <T> T[] toArray(T[] a) {
-    //TODO: implement this
-    return a;
+    int size = list.size();
+    T[] r = a.length >= size ? a
+        : (T[]) java.lang.reflect.Array.newInstance(a.getClass().getComponentType(), size);
+    for (int i = 0; i < size; i++) {
+      r[i] = (T) list.get(i).getObject();
+    }
+    if (r.length > size) {
+      r[size] = null;
+    }
+    return r;
   }
 
   @Override
@@ -173,10 +182,14 @@ class JsonList extends JsonValue implements List<Object> {
   public void add(int index, Object element) {
     OjaiLimits.checkArrayIndex(index);
     int size = list.size();
-    while (index > size++) {
-      list.add(null);
+    if (index >= size) {
+      while (index > size++) {
+        list.add(JsonValueBuilder.initFromNull());
+      }
+      list.add(JsonValueBuilder.initFromObject(element));
+    } else {
+      list.add(index, JsonValueBuilder.initFromObject(element));
     }
-    list.add(JsonValueBuilder.initFromObject(element));
   }
 
   @Override
@@ -249,11 +262,7 @@ class JsonList extends JsonValue implements List<Object> {
       if ((oldJsonValue == null) || (oldJsonValue.getType() != Type.MAP)) {
         newDocument = new JsonDocument();
         newDocument.createOrInsert(iter, inJsonValue);
-        if (index >= list.size()) {
-          list.add(newDocument);
-        }else {
-          list.set(index, newDocument);
-        }
+        setOrPad(index, newDocument);
         return this;
       }
       newDocument = (JsonDocument) oldJsonValue;
@@ -265,16 +274,24 @@ class JsonList extends JsonValue implements List<Object> {
     if (oldJsonValue == null || ((oldJsonValue.getType() != Type.ARRAY))) {
       newList = new JsonList();
       newList.createOrInsert(iter, inJsonValue);
-      if (index >= list.size()) {
-        list.add(newList);
-      }else {
-        list.set(index, newList);
-      }
+      setOrPad(index, newList);
       return this;
     }
     // Existing element is already an array so insert the element inside it
     newList = (JsonList) oldJsonValue;
     return newList.createOrInsert(iter, inJsonValue);
+  }
+
+  private void setOrPad(int index, JsonValue value) {
+    int size = list.size();
+    if (index >= size) {
+      while (index > size++) {
+        list.add(JsonValueBuilder.initFromNull());
+      }
+      list.add(value);
+    } else {
+      list.set(index, value);
+    }
   }
 
   void addToList(JsonValue keyValue) {
@@ -293,9 +310,10 @@ class JsonList extends JsonValue implements List<Object> {
       return;
     }
 
-    // if this is the last path then return the value at this key in map
+    // if this is the last path then remove the value at this index
     if (field.isLastPath()) {
-      list.remove(kv);
+      list.remove(index);
+      return;
     }
 
     if (field.isMap()) {
@@ -303,6 +321,7 @@ class JsonList extends JsonValue implements List<Object> {
         return;
       }
       ((JsonDocument)kv).delete(iter);
+      return;
     }
 
     if (kv.getType() != Type.ARRAY) {
