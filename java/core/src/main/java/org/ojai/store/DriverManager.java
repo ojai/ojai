@@ -33,6 +33,11 @@ import com.google.common.base.Preconditions;
 /**
  * A factory class to manage OJAI Drivers.
  * This is the entry point for any OJAI implementation.
+ *
+ * <p>On first initialization, {@code DriverManager} discovers driver implementations via
+ * {@link ServiceLoader#load(Class)} using the thread context class loader (TCCL), which executes
+ * static initializers of listed {@code org.ojai.store.Driver} providers. Callers in multi-tenant
+ * or plugin environments must ensure the TCCL only exposes trusted driver JARs.
  */
 @API.Public
 @API.Factory
