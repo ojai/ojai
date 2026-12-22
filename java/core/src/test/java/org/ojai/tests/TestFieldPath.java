@@ -101,13 +101,17 @@ public class TestFieldPath extends BaseTest {
   }
 
   @Test
-  public void testQuotedEscapedPath() {
+  public void testQuotedEscapedPath() throws java.io.IOException {
     FieldPath fp = FieldPath.parseFrom("\"the\\\"quick.brown\\\\fox\"");
     assertTrue(fp.getRootSegment().isLastPath());
     assertEquals("\"the\\\"quick.brown\\\\fox\"", fp.asPathString(true));
     assertEquals("\"the\\\"quick.brown\\\\fox\"", fp.asPathString(false));
     assertEquals("\"the\\\"quick.brown\\\\fox\"", fp.asPathString());
-    assertEquals("\"\\\"the\\\\\"quick.brown\\\\fox\\\"\"", fp.asJsonString());
+    assertEquals("\"\\\"the\\\\\\\"quick.brown\\\\\\\\fox\\\"\"", fp.asJsonString());
+    assertEquals(fp.asPathString(),
+        new com.fasterxml.jackson.databind.ObjectMapper().readTree(fp.asJsonString()).asText());
+    assertEquals(fp.asPathString(),
+        new com.fasterxml.jackson.databind.ObjectMapper().readTree(fp.getRootSegment().asJsonString()).asText());
   }
 
   @Test
@@ -411,7 +415,7 @@ public class TestFieldPath extends BaseTest {
     assertEquals("a\\.b\\[4\\]", fp.toString());
     assertEquals("a\\.b\\[4\\]", fp.asPathString(false));
     assertEquals("\"a.b[4]\"", fp.asPathString(true));
-    assertEquals("\"a\\.b\\[4\\]\"", fp.asJsonString());
+    assertEquals("\"a\\\\.b\\\\[4\\\\]\"", fp.asJsonString());
   }
 
   @Test

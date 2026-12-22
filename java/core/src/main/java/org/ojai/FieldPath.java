@@ -34,6 +34,7 @@ import org.ojai.util.Fields;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.io.JsonStringEncoder;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 
@@ -336,7 +337,12 @@ public final class FieldPath implements Comparable<FieldPath>, Iterable<FieldSeg
 
   @Override
   public String asJsonString() {
-    return String.format("\"%s\"", asPathString().replace("\"", "\\\""));
+    String path = asPathString();
+    StringBuilder sb = new StringBuilder(path.length() + 4);
+    sb.append('"');
+    JsonStringEncoder.getInstance().quoteAsString(path, sb);
+    sb.append('"');
+    return sb.toString();
   }
 
   @Override

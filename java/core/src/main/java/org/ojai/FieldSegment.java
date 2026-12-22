@@ -24,6 +24,7 @@ import org.ojai.json.JsonOptions;
 import org.ojai.util.Fields;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.io.JsonStringEncoder;
 
 @API.Public
 @API.Immutable
@@ -390,8 +391,11 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
 
     @Override
     public String asJsonString() {
-      StringBuilder sb = new StringBuilder("\"");
-      writeSegment(sb, false).append('"');
+      String seg = writeSegment(new StringBuilder(), false).toString();
+      StringBuilder sb = new StringBuilder(seg.length() + 4);
+      sb.append('"');
+      JsonStringEncoder.getInstance().quoteAsString(seg, sb);
+      sb.append('"');
       return sb.toString();
     }
 
