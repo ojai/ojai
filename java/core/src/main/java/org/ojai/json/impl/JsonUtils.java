@@ -15,7 +15,7 @@
  */
 package org.ojai.json.impl;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 import org.ojai.DocumentBuilder;
 import org.ojai.DocumentReader;
@@ -27,10 +27,7 @@ import org.ojai.exceptions.DecodingException;
 public class JsonUtils {
 
   public static byte[] getBytes(String string) {
-    try {
-      return string.getBytes("UTF-8");
-    } catch (UnsupportedEncodingException e) {}
-    return null;
+    return string.getBytes(StandardCharsets.UTF_8);
   }
 
   public static void addToMap(DocumentReader r, DocumentBuilder w) {
