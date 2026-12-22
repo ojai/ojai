@@ -18,6 +18,7 @@ package org.ojai;
 import static org.ojai.util.Fields.SEGMENT_QUOTE_CHAR;
 
 import java.util.Comparator;
+import java.util.Locale;
 
 import org.ojai.annotation.API;
 import org.ojai.json.JsonOptions;
@@ -228,7 +229,7 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
     NameSegment(String n) {
       super(null);
       this.name = Fields.unquoteFieldName(n);
-      this.isQuoted = (this.name != n);
+      this.isQuoted = !this.name.equals(n);
     }
 
     /**
@@ -254,9 +255,9 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
     protected int segmentCompareTo(FieldSegment o) {
       if (o instanceof NameSegment) {
         NameSegment that = (NameSegment)o;
-        return this.name.compareTo(that.name);
+        return this.name.compareToIgnoreCase(that.name);
       }
-      return +1; // NameSegment sort before IndexSegment
+      return +1; // NameSegment sorts after IndexSegment
     }
 
     @Override
@@ -267,7 +268,7 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
 
     @Override
     protected int segmentHashCode() {
-      return ((name == null) ? 0 : name.toLowerCase().hashCode());
+      return ((name == null) ? 0 : name.toLowerCase(Locale.ROOT).hashCode());
     }
 
     @Override
@@ -376,6 +377,10 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
           sb.append(ch);
         }
       }
+      if (inEscape) {
+        throw new IllegalArgumentException(String.format(
+            "Trailing escape character found in string '%s'", rawString));
+      }
       return sb.toString();
     }
 
@@ -383,7 +388,7 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
       if (rawString == null
           || rawString.length() < 2
           || "\"`".indexOf(rawString.charAt(0)) == -1
-          || "\"`".indexOf(rawString.charAt(rawString.length()-1)) == -1) {
+          || rawString.charAt(rawString.length() - 1) != rawString.charAt(0)) {
         throw new IllegalArgumentException(String.format("%s is not a valid quoted identifier.", rawString));
       }
       return unEscape(rawString.substring(1, rawString.length()-1));

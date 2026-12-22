@@ -173,7 +173,7 @@ public final class FieldPath implements Comparable<FieldPath>, Iterable<FieldSeg
   public FieldPath cloneWithNewParent(String parentSegment) {
     String rootSegmentName = Fields.unquoteFieldName(parentSegment);
     NameSegment newRoot = new NameSegment(
-        parentSegment, rootSegment.clone(), (rootSegmentName != parentSegment));
+        parentSegment, rootSegment.clone(), !rootSegmentName.equals(parentSegment));
     return new FieldPath(newRoot);
   }
 
