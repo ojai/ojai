@@ -90,7 +90,7 @@
     <antlr.version>4.9.3</antlr.version>
     <guava.version>33.8.0-jre</guava.version>
     <slf4j.version>1.7.36</slf4j.version>
-    <jackson.version>2.22.4</jackson.version>
+    <jackson.version>2.23.1</jackson.version>
     <joda.version>2.15.1</joda.version>
 
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
