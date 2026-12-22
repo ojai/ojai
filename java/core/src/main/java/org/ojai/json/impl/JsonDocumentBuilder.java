@@ -222,12 +222,12 @@ public class JsonDocumentBuilder implements DocumentBuilder {
 
   @Override
   public JsonDocumentBuilder putDecimal(String field, long decimalValue) {
-    return put(field, new BigDecimal(decimalValue));
+    return put(field, BigDecimal.valueOf(decimalValue));
   }
 
   @Override
   public JsonDocumentBuilder putDecimal(String field, double decimalValue) {
-    return put(field, new BigDecimal(decimalValue));
+    return put(field, BigDecimal.valueOf(decimalValue));
   }
 
   @Override
@@ -337,9 +337,9 @@ public class JsonDocumentBuilder implements DocumentBuilder {
 
   @Override
   public JsonDocumentBuilder putTime(String field, int millis) {
-    if (millis > MILLISECONDSPERDAY) {
-      throw new IllegalArgumentException("Long value exceeds "
-          + Long.toString(MILLISECONDSPERDAY) + " " + Long.toString(millis));
+    if (millis < 0 || millis >= MILLISECONDSPERDAY) {
+      throw new IllegalArgumentException("Time value out of range [0, "
+          + (MILLISECONDSPERDAY - 1) + "]: " + millis);
     }
     return putStringWithTag(field, Value.TAG_TIME, OTime.fromMillisOfDay(millis).toTimeStr());
   }
@@ -376,7 +376,7 @@ public class JsonDocumentBuilder implements DocumentBuilder {
       preparePut();
       jsonGenerator.writeFieldName(field);
       jsonGenerator.writeStartObject();
-      ctxStack.push(currentContext);
+      currentContext = ctxStack.push(new ContainerContext(MAP));
       return this;
     } catch (IOException ie) {
       throw transformIOException(ie);
@@ -1003,11 +1003,11 @@ public class JsonDocumentBuilder implements DocumentBuilder {
     if (b != null) {
       byte[] barray = b.getByteArray();
       ByteArrayInputStream inputStream = new ByteArrayInputStream(barray);
-      DocumentStream documentStream = Json.newDocumentStream(inputStream);
-      Iterator<Document> iter = documentStream.iterator();
-      if (iter.hasNext()) {
-        Document r = iter.next();
-        return r;
+      try (DocumentStream documentStream = Json.newDocumentStream(inputStream)) {
+        Iterator<Document> iter = documentStream.iterator();
+        if (iter.hasNext()) {
+          return iter.next();
+        }
       }
     }
     return null;
