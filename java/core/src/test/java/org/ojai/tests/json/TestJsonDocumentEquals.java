@@ -128,7 +128,7 @@ public class TestJsonDocumentEquals extends BaseTest {
     byte b = rec.getByte("map.field1");
     assertEquals(true, rec.getValue("map.field1").equals(b));
 
-    Byte bite = new Byte(b);
+    Byte bite = Byte.valueOf(b);
     assertEquals(true, bite.equals(rec.getByte("map.field1")));
 
     short s = rec.getShort("map.field2");

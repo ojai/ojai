@@ -95,25 +95,25 @@ public class JsonValue implements Value {
   public Object getObject() {
     switch (valueType) {
     case BOOLEAN: {
-      return new Boolean(getBoolean());
+      return Boolean.valueOf(getBoolean());
     }
     case BYTE: {
-      return new Byte(getByte());
+      return Byte.valueOf(getByte());
     }
     case SHORT: {
-      return new Short(getShort());
+      return Short.valueOf(getShort());
     }
     case INT: {
-      return new Integer(getInt());
+      return Integer.valueOf(getInt());
     }
     case LONG: {
-      return new Long(getLong());
+      return Long.valueOf(getLong());
     }
     case FLOAT: {
-      return new Float(getFloat());
+      return Float.valueOf(getFloat());
     }
     case DOUBLE: {
-      return new Double(getDouble());
+      return Double.valueOf(getDouble());
     }
     case TIME: {
       return getTime();

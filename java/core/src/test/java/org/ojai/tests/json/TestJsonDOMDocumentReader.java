@@ -48,8 +48,8 @@ public class TestJsonDOMDocumentReader extends BaseTest {
     document.set("map.address.zip", (long)95134);
     List<Object> values = new ArrayList<Object>();
     values.add("Field1");
-    values.add(new Short((short)500));
-    values.add(new Double(5555.5555));
+    values.add(Short.valueOf((short)500));
+    values.add(Double.valueOf(5555.5555));
     Map<String, Object> m = new LinkedHashMap<String, Object>();
     m.put("key1", 100);
     m.put("key2", "xyz");

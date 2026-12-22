@@ -18,8 +18,8 @@ package org.ojai;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-import org.antlr.v4.runtime.ANTLRInputStream;
 import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
@@ -68,7 +68,7 @@ public final class FieldPath implements Comparable<FieldPath>, Iterable<FieldSeg
     if ((fp = fieldPathCache.getIfPresent(fieldPath)) == null) {
       try {
         CommonTokenStream tokens = new CommonTokenStream(
-            new FieldPathLexer(new ANTLRInputStream(fieldPath)));
+            new FieldPathLexer(CharStreams.fromString(fieldPath)));
         FieldPathErrorListener listener = new FieldPathErrorListener();
         FieldPathParser parser = new FieldPathParser(tokens);
         parser.removeErrorListeners();

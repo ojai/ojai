@@ -208,8 +208,8 @@ public class TestJsonDocument extends BaseTest {
 
     List<Object> values = new ArrayList<Object>();
     values.add("Field1");
-    values.add(new Integer(500));
-    values.add(new Double(5555.5555));
+    values.add(Integer.valueOf(500));
+    values.add(Double.valueOf(5555.5555));
     rec.set("map.list", values);
 
     assertEquals(rec.getValue("map").getType(), Type.MAP);
