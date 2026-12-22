@@ -17,6 +17,8 @@ package org.ojai.types;
 
 import static org.ojai.util.Constants.MILLISECONDSPERDAY;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serializable;
 
 import org.ojai.annotation.API;
@@ -43,7 +45,7 @@ public final class OInterval implements Serializable {
 
   private final int milliseconds;
 
-  private transient final long timeDuration;
+  private transient long timeDuration;
 
   public OInterval(final long milliseconds) {
     this.timeDuration = milliseconds;
@@ -66,9 +68,18 @@ public final class OInterval implements Serializable {
     this.days = days;
     this.seconds = seconds;
     this.milliseconds = milliseconds;
+    this.timeDuration = computeTimeDuration(years, months, days, seconds, milliseconds);
+  }
 
+  private static long computeTimeDuration(
+      int years, int months, int days, int seconds, int milliseconds) {
     long totalDays = (long) ((years * APPROX_DAYS_IN_YEAR) + (months * APPROX_DAYS_IN_MONTH) + days);
-    this.timeDuration = MILLISECONDSPERDAY * totalDays + seconds * 1000 + milliseconds;
+    return MILLISECONDSPERDAY * totalDays + seconds * 1000L + milliseconds;
+  }
+
+  private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+    in.defaultReadObject();
+    this.timeDuration = computeTimeDuration(years, months, days, seconds, milliseconds);
   }
 
   /**
