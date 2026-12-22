@@ -386,7 +386,7 @@ public interface Value extends JsonString {
    * Type.MAP       =&gt; Map&lt;String, Object&gt;
    * Type.ARRAY     =&gt; List&lt;Object&gt;
    * </pre>
-   * <br/>Modifying the returned object does not alter the content of the Value.
+   * <br>Modifying the returned object does not alter the content of the Value.
    */
   Object getObject();
 

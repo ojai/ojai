@@ -87,7 +87,7 @@ public abstract class DocumentStreamBase implements DocumentStream {
   }
 
   /**
-   * Closes this {@link DocumentStream}.<p/>
+   * Closes this {@link DocumentStream}.<p>
    * If a derived class requires any closing steps, it should override {@link #closeDerived()}.
    */
   @Override

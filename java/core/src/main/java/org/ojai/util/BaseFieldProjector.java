@@ -51,7 +51,7 @@ public abstract class BaseFieldProjector implements JsonString {
   /**
    * This flag indicates that the current Field should be projected because its FieldPath
    * is a "suffix" of the FieldPath of one of the projected fields.
-   * <p/>
+   * <p>
    * For example, is "a.b.c" is is one of the projected FieldPath then, this is set for
    * "a", "a.b", and "a.b.c" but not for "a.b.c.d".
    */

@@ -108,7 +108,7 @@ public final class DriverManager {
 
   /**
    * Registers the specified Driver with this DriverManager.
-   * <p/>
+   * <p>
    * All OJAI Driver should register themselves with DriverManager during their
    * class initialization using this method.
    */

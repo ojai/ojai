@@ -57,7 +57,7 @@ public class DocumentReaders {
   }
 
   /**
-   * Encodes values from the specified DocumentReader into a Java {@link List}.<p/>
+   * Encodes values from the specified DocumentReader into a Java {@link List}.<p>
    * The difference between this method and {@link #encode(DocumentReader)} is that
    * this should be called after consuming {@link EventType#START_MAP}.
    *
@@ -105,7 +105,7 @@ public class DocumentReaders {
   }
 
   /**
-   * Encodes values from the specified DocumentReader into a Java Map.<p/>
+   * Encodes values from the specified DocumentReader into a Java Map.<p>
    * This method should be called after consuming {@link EventType#START_ARRAY}.
    *
    * @throws EncodingException

@@ -81,7 +81,7 @@ public class Documents {
   }
 
   /**
-   * Creates and return a read-only view of the specified OJAI document.<p/>
+   * Creates and return a read-only view of the specified OJAI document.<p>
    * Any attempt to modify the returned document will result in {@link ReadOnlyObjectException} being thrown.
    *
    * @param src the source {@link Document}

@@ -26,7 +26,7 @@ public abstract class DocumentReaderBase implements DocumentReader {
 
   /**
    * This is a trivial implementation of {@link #skipChildren()} API.
-   * <p/>
+   * <p>
    * An optimized implementation could simply skip over the sub-tree by advancing the
    * reader buffer to the end of current map or array.
    */

@@ -28,7 +28,7 @@ import org.ojai.util.impl.ProjectionTree;
  * A helper class, which maintains a projection tree built form the list of user specified {@link FieldPath}s
  * and in association with a {@link DocumentReader}, determines which fields form the document reader are
  * emitted to the applications.
- * <p/>
+ * <p>
  * A single instance of ProjectionTree can not be, concurrently, used with multiple {@link DocumentReader}s.
  * Use {@link #cloneWithSharedProjectionTree()} in such cases.
  */

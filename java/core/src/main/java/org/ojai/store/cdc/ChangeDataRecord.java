@@ -53,7 +53,7 @@ public interface ChangeDataRecord extends Iterable<KeyValue<FieldPath, ChangeNod
 
   /**
    * Returns the server timestamp of this change data record as number of
-   * milliseconds since Unix epoch.<br/>
+   * milliseconds since Unix epoch.<br>
    * This is set to -1 if ChangeDataRecordType is {@code RECORD_UPDATE}.
    */
   long getServerTimestamp();

@@ -32,7 +32,7 @@ import org.w3c.dom.ranges.RangeException;
  * A parser that traverses over the individual change nodes in a {@link ChangeDataRecord}.
  * It provides a cursor-like semantics which can be moved, one node at a time by invoking
  * {@link #next()}.
- * <p/>
+ * <p>
  * The properties of individual change node. For example, data type, field name, 
  * field value, etc. can be retrieved using various methods of this interface.
  */

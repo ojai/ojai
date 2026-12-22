@@ -72,7 +72,7 @@ public interface DocumentReader {
    * When called after {@link EventType#START_MAP} or {@link EventType#START_ARRAY} event,
    * moves this {@code DocumentReader} to the corresponding {@link EventType#END_MAP} or
    * {@link EventType#END_ARRAY}, skipping the entire sub-tree.
-   * <p/>
+   * <p>
    * For all other events, this is a NO-OP.
    *
    * @return {@code this} for chaining

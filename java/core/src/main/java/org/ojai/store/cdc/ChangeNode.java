@@ -42,7 +42,7 @@ public interface ChangeNode {
 
   /**
    * Returns the type of the {@link Value OJAI Value} of the
-   * current node.<br/> Returns null if {@link ChangeOp} is not
+   * current node.<br> Returns null if {@link ChangeOp} is not
    * {@link ChangeOp#SET SET} or {@link ChangeOp#MERGE MERGE}.
    */
   Type getType();
@@ -228,7 +228,7 @@ public interface ChangeNode {
    * Type.MAP       =&gt; Map&lt;String, Object&gt;
    * Type.ARRAY     =&gt; List&lt;Object&gt;
    * </pre>
-   * <br/>Modifying the returned object does not alter the content of the Value.
+   * <br>Modifying the returned object does not alter the content of the Value.
    */
   Object getObject();
 

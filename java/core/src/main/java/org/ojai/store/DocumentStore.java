@@ -79,9 +79,9 @@ public interface DocumentStore extends AutoCloseable {
   /**
    * Flushes any buffered writes operations for this {@link DocumentStore} and returns a
    * writesContext which can be used to ensure that such writes are visible to ensuing queries.
-   * <p/>
+   * <p>
    * The write-context is cleared and tracking is stopped.
-   * <p/>
+   * <p>
    * This call does not isolate the writes originating from this instance of DocumentStore
    * from other instances and as a side-effect other writes issued to the same document-store
    * through other DocumentStore instances could get flushed.
@@ -103,7 +103,7 @@ public interface DocumentStore extends AutoCloseable {
 
   /**
    * Stops the writes tracking and clears any state on this {@link DocumentStore} instance.
-   * <p/>
+   * <p>
    * This API should be called to stop tracking the writes-context in case where
    * {@link #beginTrackingWrites()} was previously called but a commit context is not needed
    * anymore, for example in case of an error in any of the mutation.
@@ -402,10 +402,10 @@ public interface DocumentStore extends AutoCloseable {
 
   /**
    * Inserts or replaces a new document in this DocumentStore.
-   * <br/><br/>
+   * <br><br>
    * The specified Document must contain an {@code "_id"} field or the operation
    * will fail.
-   * <br/><br/>
+   * <br><br>
    * If the document with the given _id exists in the DocumentStore then that
    * document will be replaced by the specified document.
    *
@@ -416,10 +416,10 @@ public interface DocumentStore extends AutoCloseable {
 
   /**
    * Inserts or replaces a new document in this DocumentStore with the given _id.
-   * <br/><br/>
+   * <br><br>
    * The specified document should either not contain an {@code "_id"} field or
    * its value should be same as the specified _id or the operation will fail.
-   * <br/><br/>
+   * <br><br>
    * If the document with the given _id exists in the DocumentStore then that
    * document will be replaced by the specified document.
    *
@@ -431,10 +431,10 @@ public interface DocumentStore extends AutoCloseable {
 
   /**
    * Inserts or replaces a new document in this DocumentStore with the given _id.
-   * <br/><br/>
+   * <br><br>
    * The specified document should either not contain an {@code "_id"} field or
    * its value should be same as the specified _id or the operation will fail.
-   * <br/><br/>
+   * <br><br>
    * If the document with the given _id exists in the DocumentStore then that
    * document will be replaced by the specified document.
    *
@@ -447,7 +447,7 @@ public interface DocumentStore extends AutoCloseable {
   /**
    * Inserts or replaces a new document in this DocumentStore with the value of
    * the specified Field as the {@code _id}.
-   * <br/><br/>
+   * <br><br>
    * If the document with the given _id exists in the DocumentStore then that
    * document will be replaced by the specified document.
    *
@@ -462,7 +462,7 @@ public interface DocumentStore extends AutoCloseable {
   /**
    * Inserts or replaces a new document in this DocumentStore with the value of
    * the specified Field as the {@code _id}.
-   * <br/><br/>
+   * <br><br>
    * If the document with the given _id exists in the DocumentStore then that
    * document will be replaced by the specified document.
    *
@@ -476,7 +476,7 @@ public interface DocumentStore extends AutoCloseable {
 
   /**
    * Inserts all documents from the specified DocumentStream into this DocumentStore.
-   * <br/><br/>
+   * <br><br>
    * This is a synchronous API and it won't return until all the documents
    * in the DocumentStream are written to the DocumentStore or some error has
    * occurred while storing the documents. Each document read from the DocumentStream
@@ -499,7 +499,7 @@ public interface DocumentStore extends AutoCloseable {
    * Inserts all documents from the specified DocumentStream into this DocumentStore
    * using the field specified by parameter {@code fieldAsKey} as the "_id" field.
    * If an "_id" field is present in the documents, an exception will be thrown.
-   * <br/><br/>
+   * <br><br>
    * This is a synchronous API and it won't return until all the documents
    * in the DocumentStream are written to the DocumentStore or some error has
    * occurred while storing the documents. Each document read from the DocumentStream
@@ -525,7 +525,7 @@ public interface DocumentStore extends AutoCloseable {
    * Inserts all documents from the specified DocumentStream into this DocumentStore
    * using the field specified by parameter {@code fieldAsKey} as the "_id" field.
    * If an "_id" field is present in the documents, an exception will be thrown.
-   * <br/><br/>
+   * <br><br>
    * This is a synchronous API and it won't return until all the documents
    * in the DocumentStream are written to the DocumentStore or some error has
    * occurred while storing the documents. Each document read from the DocumentStream
@@ -548,7 +548,7 @@ public interface DocumentStore extends AutoCloseable {
       throws MultiOpException;
 
   /**
-   * Applies a mutation on the document identified by the document id.<br/><br/>
+   * Applies a mutation on the document identified by the document id.<br><br>
    * All updates specified by the mutation object should be applied atomically,
    * and consistently meaning either all of the updates in mutation are applied
    * or none of them is applied and a partial update should not be visible to an
@@ -561,7 +561,7 @@ public interface DocumentStore extends AutoCloseable {
   public void update(@NonNullable String _id, @NonNullable DocumentMutation mutation) throws StoreException;
 
   /**
-   * Applies a mutation on the document identified by the document id.<br/><br/>
+   * Applies a mutation on the document identified by the document id.<br><br>
    * All updates specified by the mutation object should be applied atomically,
    * and consistently meaning either all of the updates in mutation are applied
    * or none of them is applied and a partial update should not be visible to an

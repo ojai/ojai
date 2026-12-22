@@ -20,9 +20,9 @@ import org.ojai.store.DocumentStore;
 
 /**
  * Thrown when a {@link DocumentStore#update()} requests a mutation which could structurally alter a
- * Document without such intention.<p/>
+ * Document without such intention.<p>
  * For example, if {@link DocumentMutation#set()} is used to set a field to a scalar value but is
- * currently a Map or array, the mutation is rejected.<p/>
+ * currently a Map or array, the mutation is rejected.<p>
  * Use {@link DocumentMutation#setOrReplace()} instead to force such mutation.
  * 
  * @since 3.0

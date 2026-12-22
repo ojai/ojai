@@ -66,7 +66,7 @@ public interface Query extends Buildable, Container, JsonString {
   /**
    * Sets a named query option. A query option can be used to provide hints to query execution engine.
    * However, under stable conditions, a query option can not alter the result of the query.
-   * <p/>
+   * <p>
    * Refer to OJAI Driver's documentation for the list of supported options.
    *
    * @return {@code this} for chained invocation
@@ -89,7 +89,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets a duration after which the query will fails with {@link QueryTimeoutException}.
-   * <p/>
+   * <p>
    * A query timeout occurs when the specified time has passed since a query response was requested,
    * either by calling {@link Iterator#next()} on iterator of query's {@link DocumentStream},
    * or between successive callback of {@link DocumentListener#documentArrived(Document)}.
@@ -102,7 +102,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the writes-context for this query.
-   * <p/>
+   * <p>
    * A writes-context allows this query to "see" all the writes that happened inside
    * the writes-context of a {@link DocumentStore}.
    *
@@ -120,7 +120,7 @@ public interface Query extends Buildable, Container, JsonString {
   /**
    * Adds the list of field paths to the list of projected fields.
    * If not specified, the entire Document will be returned.
-   * <p/>
+   * <p>
    * Multiple invocation will append new fields to the list.
    *
    * @return {@code this} for chained invocation
@@ -130,7 +130,7 @@ public interface Query extends Buildable, Container, JsonString {
   /**
    * Adds the list of field paths to the list of projected fields.
    * If not specified, the entire Document will be returned.
-   * <p/>
+   * <p>
    * Multiple invocation will append new fields to the list.
    *
    * @return {@code this} for chained invocation
@@ -139,7 +139,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the filtering condition for the query.
-   * <p/>
+   * <p>
    * Multiple invocation will 'AND' the individual conditions.
    *
    * @return {@code this} for chained invocation
@@ -148,7 +148,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the filtering condition for the query.
-   * <p/>
+   * <p>
    * Multiple invocation will 'AND' the individual conditions.
    *
    * @return {@code this} for chained invocation
@@ -157,7 +157,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the sort ordering of the returned Documents to the ascending order of specified field paths.
-   * <p/>
+   * <p>
    * Multiple invocation will append the field to the sort list.
    *
    * @throws IllegalArgumentException if the same field is specified more than once
@@ -168,7 +168,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the sort ordering of the returned Documents to the ascending order of specified field paths.
-   * <p/>
+   * <p>
    * Multiple invocation will append the field to the sort list.
    *
    * @throws IllegalArgumentException if the same field is specified more than once
@@ -179,7 +179,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the sort ordering of the returned Documents to the specified field and order.
-   * <p/>
+   * <p>
    * Multiple invocation will append the field to the sort list.
    *
    * @throws IllegalArgumentException if the same field is specified more than once
@@ -192,7 +192,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the sort ordering of the returned Documents to the specified field and order.
-   * <p/>
+   * <p>
    * Multiple invocation will append the field to the sort list.
    *
    * @throws IllegalArgumentException if the same field is specified more than once
@@ -203,7 +203,7 @@ public interface Query extends Buildable, Container, JsonString {
 
   /**
    * Sets the sort ordering of the returned Documents to the specified field and order.
-   * <p/>
+   * <p>
    * Multiple invocation will append the field to the sort list.
    *
    * @throws IllegalArgumentException if the same field is specified more than once
@@ -215,7 +215,7 @@ public interface Query extends Buildable, Container, JsonString {
   /**
    * {@code Zero} (0) based index which specifies number of Documents to skip before
    * returning any result. Negative values are not permitted.
-   * <p/>
+   * <p>
    * Multiple invocation will overwrite the previous value.
    *
    * @return {@code this} for chained invocation
@@ -225,7 +225,7 @@ public interface Query extends Buildable, Container, JsonString {
   /**
    * Restricts the maximum number of documents returned from this query
    * to the specified value. Negative values are not permitted.
-   * <p/>
+   * <p>
    * Multiple invocation will overwrite the previous value.
    *
    * @return {@code this} for chained invocation
