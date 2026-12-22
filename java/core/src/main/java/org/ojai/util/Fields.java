@@ -49,7 +49,9 @@ public class Fields {
       return ConstantImpl.EMPTYSTRING;
     }
 
-    if (fieldName.charAt(0)  == SEGMENT_QUOTE_CHAR && fieldName.charAt(fieldName.length()-1)  == SEGMENT_QUOTE_CHAR) {
+    if (fieldName.length() >= 2
+        && fieldName.charAt(0) == SEGMENT_QUOTE_CHAR
+        && fieldName.charAt(fieldName.length() - 1) == SEGMENT_QUOTE_CHAR) {
       return fieldName.substring(1, fieldName.length()-1); // quoted
     }
     return fieldName; // not quoted
