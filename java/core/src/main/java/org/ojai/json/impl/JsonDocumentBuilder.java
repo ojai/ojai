@@ -616,7 +616,7 @@ public class JsonDocumentBuilder implements DocumentBuilder {
       prepareAdd();
       if (jsonOptions.isWithTags()) {
         jsonGenerator.writeStartObject();
-        jsonGenerator.writeStringField(Value.TAG_DECIMAL, value.toPlainString());
+        jsonGenerator.writeStringField(Value.TAG_DECIMAL, value.toString());
         jsonGenerator.writeEndObject();
       } else {
         jsonGenerator.writeNumber(value);

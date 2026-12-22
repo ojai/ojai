@@ -29,6 +29,12 @@ public final class OjaiLimits {
   public static final int MAX_NESTING_DEPTH =
       Integer.getInteger("org.ojai.maxNestingDepth", 256);
 
+  public static final int MAX_DECIMAL_LENGTH =
+      Integer.getInteger("org.ojai.maxDecimalLength", 1_000);
+
+  public static final int MAX_DECIMAL_SCALE =
+      Integer.getInteger("org.ojai.maxDecimalScale", 1_000);
+
   private OjaiLimits() {}
 
   public static void checkArrayIndex(int index) {
@@ -50,6 +56,22 @@ public final class OjaiLimits {
     if (depth > MAX_NESTING_DEPTH) {
       throw new IllegalArgumentException(
           "Nesting depth " + depth + " exceeds maximum allowed depth " + MAX_NESTING_DEPTH);
+    }
+  }
+
+  public static void checkDecimalString(String decimalStr) {
+    if (decimalStr.length() > MAX_DECIMAL_LENGTH) {
+      throw new IllegalArgumentException(
+          "Decimal string length " + decimalStr.length()
+          + " exceeds maximum allowed length " + MAX_DECIMAL_LENGTH);
+    }
+  }
+
+  public static void checkDecimalScale(java.math.BigDecimal decimal) {
+    if (Math.abs((long) decimal.scale()) > MAX_DECIMAL_SCALE) {
+      throw new IllegalArgumentException(
+          "Decimal scale " + decimal.scale()
+          + " exceeds maximum allowed absolute scale " + MAX_DECIMAL_SCALE);
     }
   }
 

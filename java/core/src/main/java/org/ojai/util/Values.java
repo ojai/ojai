@@ -24,6 +24,7 @@ import org.ojai.annotation.API.NonNullable;
 import org.ojai.exceptions.TypeException;
 import org.ojai.json.Json;
 import org.ojai.json.JsonOptions;
+import org.ojai.util.impl.OjaiLimits;
 
 import com.google.common.base.Preconditions;
 import com.google.common.io.BaseEncoding;
@@ -135,7 +136,7 @@ public class Values {
       return value.getDecimal();
     case STRING:
       try {
-        return new BigDecimal(value.getString());
+        return parseBigDecimal(value.getString());
       } catch (NumberFormatException e) {}
       // falls through to throw TypeException
     default:
@@ -199,7 +200,11 @@ public class Values {
    * Converts a string to BigDecimal object.
    */
   public static BigDecimal parseBigDecimal(@NonNullable String s) {
-    return new BigDecimal(s);
+    Preconditions.checkNotNull(s);
+    OjaiLimits.checkDecimalString(s);
+    BigDecimal bd = new BigDecimal(s);
+    OjaiLimits.checkDecimalScale(bd);
+    return bd;
   }
 
   /**
