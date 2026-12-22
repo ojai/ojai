@@ -79,9 +79,9 @@
   </distributionManagement>
 
   <!-- When the version is updated, ensure that the property 'ojai.version' is also updated with the same literal string -->
-  <version>4.0.0</version>
+  <version>4.1-SNAPSHOT</version>
   <properties>
-    <ojai.version>4.0.0</ojai.version>
+    <ojai.version>4.1-SNAPSHOT</ojai.version>
 
     <distMgmtSnapshotsId>central</distMgmtSnapshotsId>
     <distMgmtSnapshotsName>Central Portal Snapshots</distMgmtSnapshotsName>
