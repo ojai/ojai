@@ -230,4 +230,17 @@ public class TestTypeMappedJsonDocumentReader extends BaseTest {
     }
   }
 
+  @Test
+  public void testArrayOfMapsDoesNotCorruptStack() throws IOException {
+    Map<FieldPath, Value.Type> fieldPathTypeMap = Maps.newHashMap();
+    fieldPathTypeMap.put(FieldPath.parseFrom("map.after"), Value.Type.INT);
+    String json = "{\"map\":{\"arr\":[{\"inner\":1}],\"after\":\"99\"}}";
+    try (InputStream in = new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+         DocumentStream stream = Json.newDocumentStream(in, fieldPathTypeMap)) {
+      Document doc = stream.iterator().next();
+      assertEquals(Type.INT, doc.getValue("map.after").getType());
+      assertEquals(99, doc.getInt("map.after"));
+    }
+  }
+
 }

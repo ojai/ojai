@@ -196,4 +196,23 @@ public class TestValues extends BaseTest {
     expectException(TYPE_EXCEPTION, () -> { Values.asNumber(document.getValue("map.map")); });
   }
 
+  @Test
+  public void testDecimalBoundsNanBooleanAndSanitizedErrors() {
+    StringBuilder huge = new StringBuilder();
+    for (int i = 0; i < 1005; i++) {
+      huge.append('9');
+    }
+    expectException(IllegalArgumentException.class, () -> Values.parseBigDecimal(huge.toString()));
+    expectException(IllegalArgumentException.class, () -> Values.parseBigDecimal("1E2000"));
+
+    assertFalse(Values.asBoolean(JsonValueBuilder.initFrom(Double.NaN)));
+
+    try {
+      Values.asNumber(JsonValueBuilder.initFrom("super-secret-value"));
+      throw new AssertionError("Expected TypeException");
+    } catch (TypeException e) {
+      assertFalse(e.getMessage().contains("super-secret-value"));
+    }
+  }
+
 }

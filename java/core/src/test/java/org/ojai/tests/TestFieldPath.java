@@ -445,4 +445,46 @@ public class TestFieldPath extends BaseTest {
     assertFalse(segItr.hasNext());
   }
 
+  @Test
+  public void testLimitsAndNameSegmentGuards() {
+    StringBuilder tooLong = new StringBuilder();
+    for (int i = 0; i < 4200; i++) {
+      tooLong.append('a');
+    }
+    try {
+      FieldPath.parseFrom(tooLong.toString());
+      fail("Expected IllegalArgumentException for oversized FieldPath");
+    } catch (IllegalArgumentException expected) {}
+
+    StringBuilder tooDeep = new StringBuilder("a");
+    for (int i = 0; i < 260; i++) {
+      tooDeep.append(".a");
+    }
+    try {
+      FieldPath.parseFrom(tooDeep.toString());
+      fail("Expected IllegalArgumentException for deeply nested FieldPath");
+    } catch (IllegalArgumentException expected) {}
+
+    try {
+      FieldSegment.NameSegment.unQuote("\"foo`");
+      fail("Expected IllegalArgumentException for mismatched quotes");
+    } catch (IllegalArgumentException expected) {}
+
+    try {
+      FieldSegment.NameSegment.unEscape("foo\\");
+      fail("Expected IllegalArgumentException for trailing escape");
+    } catch (IllegalArgumentException expected) {}
+
+    FieldSegment.IndexSegment i0 = new FieldSegment.IndexSegment(0, null);
+    FieldSegment.IndexSegment iMax = new FieldSegment.IndexSegment(Integer.MAX_VALUE, null);
+    assertTrue(i0.compareTo(iMax) < 0);
+    assertTrue(iMax.compareTo(i0) > 0);
+
+    FieldPath lower = FieldPath.parseFrom("abc");
+    FieldPath upper = FieldPath.parseFrom("ABC");
+    assertEquals(lower, upper);
+    assertEquals(0, lower.compareTo(upper));
+    assertEquals(lower.hashCode(), upper.hashCode());
+  }
+
 }

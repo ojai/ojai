@@ -262,4 +262,30 @@ public class TestJsonDocumentStream extends BaseTest {
     }
   }
 
+  @Test(expected = org.ojai.exceptions.StreamInUseException.class)
+  public void testSecondIteratorThrowsStreamInUse() throws IOException {
+    try (InputStream in = getJsonStream("org/ojai/test/data/multidocument.json");
+        DocumentStream stream = Json.newDocumentStream(in)) {
+      stream.iterator();
+      stream.iterator();
+    }
+  }
+
+  @Test(expected = org.ojai.exceptions.DecodingException.class)
+  public void testDeepNestingRejected() throws IOException {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < 300; i++) {
+      sb.append("{\"a\":");
+    }
+    sb.append('1');
+    for (int i = 0; i < 300; i++) {
+      sb.append('}');
+    }
+    try (InputStream in = new java.io.ByteArrayInputStream(
+            sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        DocumentStream stream = Json.newDocumentStream(in)) {
+      stream.iterator().next();
+    }
+  }
+
 }

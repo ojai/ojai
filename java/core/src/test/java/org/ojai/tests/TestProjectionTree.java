@@ -74,4 +74,10 @@ public class TestProjectionTree extends BaseTest {
     _logger.info(tree5.asJsonString());
   }
 
+  @Test
+  public void testNullFieldSegmentAsJsonString() {
+    ProjectionTree tree = new ProjectionTree(null, null);
+    org.junit.Assert.assertTrue(tree.asJsonString().contains("\"fieldSegment\": null"));
+  }
+
 }

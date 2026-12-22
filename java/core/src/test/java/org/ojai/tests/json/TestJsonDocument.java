@@ -769,4 +769,50 @@ public class TestJsonDocument extends BaseTest {
     assertEquals("mapr", doc.getString("c[3]"));
   }
 
+  @Test
+  public void testReadOnlyDocumentImmutability() {
+    Document mutable = Json.newDocument()
+        .set("nested.k", "v")
+        .set("bin", new byte[] {1, 2, 3})
+        .setArray("arr", "a", "b");
+    Document ro = org.ojai.util.Documents.readOnly(mutable);
+
+    expectException(UnsupportedOperationException.class, () -> ro.asMap().put("x", 1));
+    expectException(UnsupportedOperationException.class, () -> ro.getMap("nested").put("k", "mutated"));
+    expectException(UnsupportedOperationException.class, () -> ro.getList("arr").add("c"));
+    assertTrue(ro.getBinary("bin").isReadOnly());
+    java.util.Iterator<java.util.Map.Entry<String, Value>> it = ro.iterator();
+    it.next();
+    expectException(org.ojai.exceptions.ReadOnlyObjectException.class, it::remove);
+    assertEquals("v", mutable.getString("nested.k"));
+  }
+
+  @Test
+  public void testByteSliceDeleteSparseLimitAndListOps() {
+    Document doc = Json.newDocument();
+    doc.set("slice", new byte[] {0, 1, 2, 3, 4}, 1, 2);
+    ByteBuffer bb = doc.getBinary("slice");
+    assertEquals(2, bb.remaining());
+    assertEquals(1, bb.get());
+    assertEquals(2, bb.get());
+
+    doc.set("arr[0]", "first").set("arr[1]", "second").set("arr[2]", "third");
+    doc.delete("arr[1]");
+    assertEquals(2, doc.getList("arr").size());
+    assertEquals("first", doc.getString("arr[0]"));
+    assertEquals("third", doc.getString("arr[1]"));
+
+    doc.set("nestedArr[2].x", 42);
+    assertEquals(Type.NULL, doc.getValue("nestedArr[0]").getType());
+    assertEquals(Type.NULL, doc.getValue("nestedArr[1]").getType());
+    assertEquals(42, doc.getInt("nestedArr[2].x"));
+
+    Object[] arrOut = doc.getList("arr").toArray(new Object[0]);
+    assertEquals(2, arrOut.length);
+    assertEquals("first", arrOut[0]);
+    assertEquals("third", arrOut[1]);
+
+    expectException(IllegalArgumentException.class, () -> doc.set("tooBig[200000]", 1));
+  }
+
 }

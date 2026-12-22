@@ -221,4 +221,17 @@ public class TestJsonDocumentEquals extends BaseTest {
     assertNotEquals(r.getValue("time1"), r.getValue("time3"));
   }
 
+  @Test
+  public void testJsonValueHashCodeAndNullSafety() {
+    Value v1 = JsonValueBuilder.initFrom("hello");
+    Value v2 = JsonValueBuilder.initFrom("hello");
+    assertEquals(v1, v2);
+    assertEquals(v1.hashCode(), v2.hashCode());
+
+    Value nullVal = JsonValueBuilder.initFromNull();
+    assertNotEquals(nullVal, "hello");
+    assertNotEquals(nullVal, new HashMap<String, Object>());
+    assertNotEquals(nullVal, new ArrayList<Object>());
+  }
+
 }

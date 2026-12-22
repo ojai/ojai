@@ -287,4 +287,26 @@ public class TestJson extends BaseTest {
     }
   }
 
+  @Test
+  public void testEmptyInputsAndFileHandling() throws Exception {
+    expectException(org.ojai.exceptions.DecodingException.class, () -> Json.newDocument(""));
+    expectException(org.ojai.exceptions.DecodingException.class, () -> Json.newDocumentReader(""));
+    java.io.File tmp = java.io.File.createTempFile("ojai-empty", ".json");
+    tmp.deleteOnExit();
+    try {
+      try {
+        Json.loadDocument(tmp);
+        throw new AssertionError("Expected DecodingException");
+      } catch (org.ojai.exceptions.DecodingException expected) {}
+    } finally {
+      tmp.delete();
+    }
+    try {
+      org.ojai.store.DriverManager.getDriver("ojai:missing:super-secret-token");
+      throw new AssertionError("Expected OjaiException");
+    } catch (org.ojai.exceptions.OjaiException e) {
+      assertEquals(false, e.getMessage().contains("super-secret-token"));
+    }
+  }
+
 }

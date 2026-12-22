@@ -68,4 +68,9 @@ public class TestFields extends BaseTest {
         Fields.toFieldPathStringArray(FieldPath.parseFrom("a"), FieldPath.parseFrom("b")));
   }
 
+  @Test
+  public void testUnquoteSingleQuoteDoesNotThrow() {
+    assertArrayEquals(new String[] {"\""}, new String[] {Fields.unquoteFieldName("\"")});
+  }
+
 }

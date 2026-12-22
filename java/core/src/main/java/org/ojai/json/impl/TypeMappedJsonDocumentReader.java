@@ -64,7 +64,6 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
 
   @Override
   public EventType next() {
-    boolean parentWasInMap = inMap();
     EventType et = super.next();
     if (et != null) {
       switch (et) {
@@ -77,7 +76,7 @@ public class TypeMappedJsonDocumentReader extends JsonStreamDocumentReader {
         break;
       default:
         if (et == EventType.START_MAP) {
-          if (!parentWasInMap) {
+          if (!inMap()) {
             fieldSegmentStack.push(ARRAY_MAP_MARKER);
             arrayMapDepth++;
           } else if (getFieldName() != null) {

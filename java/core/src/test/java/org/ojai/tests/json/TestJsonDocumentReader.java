@@ -313,4 +313,22 @@ public class TestJsonDocumentReader extends BaseTest {
     assertNull((et = r.next()));
   }
 
+  @Test
+  public void testNegativeExtendedIntegersAndFloatGetInt() {
+    String json = "{\"b\":{\"$numberByte\":-1},\"s\":{\"$numberShort\":-100},\"i\":{\"$numberInt\":-42},\"d\":7.9}";
+    try (org.ojai.DocumentStream stream = Json.newDocumentStream(
+        new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
+      DocumentReader r = stream.documentReaders().iterator().next();
+      assertEquals(EventType.START_MAP, r.next());
+      assertEquals(EventType.BYTE, r.next());
+      assertEquals(-1, r.getByte());
+      assertEquals(EventType.SHORT, r.next());
+      assertEquals(-100, r.getShort());
+      assertEquals(EventType.INT, r.next());
+      assertEquals(-42, r.getInt());
+      assertEquals(EventType.DOUBLE, r.next());
+      assertEquals(7, r.getInt());
+    }
+  }
+
 }

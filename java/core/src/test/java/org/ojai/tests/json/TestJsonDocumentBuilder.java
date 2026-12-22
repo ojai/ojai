@@ -345,5 +345,30 @@ public class TestJsonDocumentBuilder extends BaseTest {
 
   }
 
+  @Test
+  public void testPutTimeBoundsAndBigDecimalToString() {
+    JsonDocumentBuilder b = (JsonDocumentBuilder) Json.newDocumentBuilder();
+    b.addNewMap();
+    expectException(IllegalArgumentException.class, () -> b.putTime("t", -1));
+    expectException(IllegalArgumentException.class,
+        () -> b.putTime("t", (int) org.ojai.util.Constants.MILLISECONDSPERDAY));
+    b.putNewArray("a").add(new BigDecimal("1E100000")).endArray();
+    b.endMap();
+    String json = b.asUTF8String();
+    org.junit.Assert.assertTrue(json.contains("1E+100000"));
+    expectException(IllegalArgumentException.class, b::getDocument);
+  }
+
+  @Test
+  public void testPutNewMapContextAndPutDecimalPrecision() {
+    Document doc = Json.newDocumentBuilder()
+        .addNewMap()
+          .putNewMap("nested")
+            .putDecimal("d", 0.1)
+          .endMap()
+        .endMap()
+        .getDocument();
+    assertEquals(new BigDecimal("0.1"), doc.getDecimal("nested.d"));
+  }
 
 }

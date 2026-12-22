@@ -77,4 +77,22 @@ public class TestDateTime extends BaseTest {
     assertEquals(storedTime, parsedTime);
   }
 
+  @Test
+  public void testOIntervalSerializationAndOverflow() throws Exception {
+    org.ojai.types.OInterval interval = new org.ojai.types.OInterval(0, 0, 0, 3_000_000, 250);
+    assertEquals(3_000_000L * 1000L + 250L, interval.getTimeInMillis());
+
+    java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+    try (java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(baos)) {
+      oos.writeObject(interval);
+    }
+    try (java.io.ObjectInputStream ois =
+        new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(baos.toByteArray()))) {
+      org.ojai.types.OInterval deserialized = (org.ojai.types.OInterval) ois.readObject();
+      assertEquals(interval.getTimeInMillis(), deserialized.getTimeInMillis());
+      assertEquals(interval, deserialized);
+      assertEquals(interval.hashCode(), deserialized.hashCode());
+    }
+  }
+
 }
