@@ -27,7 +27,7 @@ class ByteArrayWriterOutputStream extends ByteArrayOutputStream {
   }
 
   public byte[] getByteArray() {
-    return buf;
+    return toByteArray();
   }
 
 }
