@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.ListIterator;
 
 import org.ojai.FieldSegment;
+import org.ojai.util.impl.OjaiLimits;
 
 class JsonList extends JsonValue implements List<Object> {
 
@@ -170,6 +171,7 @@ class JsonList extends JsonValue implements List<Object> {
    */
   @Override
   public void add(int index, Object element) {
+    OjaiLimits.checkArrayIndex(index);
     int size = list.size();
     while (index > size++) {
       list.add(null);
@@ -217,6 +219,7 @@ class JsonList extends JsonValue implements List<Object> {
     field = iter.next();
 
     int index = field.getIndexSegment().getIndex();
+    OjaiLimits.checkArrayIndex(index);
     JsonValue oldJsonValue = getJsonValueAt(index);
     /*
      * If this is the last element in the path then just

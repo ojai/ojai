@@ -45,6 +45,7 @@ import org.ojai.types.OInterval;
 import org.ojai.types.OTime;
 import org.ojai.types.OTimestamp;
 import org.ojai.util.impl.ContainerContext;
+import org.ojai.util.impl.OjaiLimits;
 import org.ojai.util.Decimals;
 
 import com.fasterxml.jackson.core.JsonEncoding;
@@ -504,6 +505,7 @@ public class JsonDocumentBuilder implements DocumentBuilder {
   @Override
   public DocumentBuilder setArrayIndex(int index) {
     checkContext(ARRAY);
+    OjaiLimits.checkArrayIndex(index);
     int lastIndex = currentContext.getIndex();
     if (index <= lastIndex) {
       throw new IllegalArgumentException(String.format(

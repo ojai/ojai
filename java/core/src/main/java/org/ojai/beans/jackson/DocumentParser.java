@@ -27,6 +27,7 @@ import org.ojai.DocumentReader.EventType;
 import org.ojai.Value.Type;
 import org.ojai.annotation.API;
 import org.ojai.util.impl.ContainerContext;
+import org.ojai.util.impl.OjaiLimits;
 
 import com.fasterxml.jackson.core.Base64Variant;
 import com.fasterxml.jackson.core.JsonLocation;
@@ -81,11 +82,13 @@ public class DocumentParser extends ParserMinimalBase {
    */
   private void setCurrentArrayIndex() {
     ContainerContext currentContainer = containerStack.peek();
-    int nullCount = r.getArrayIndex() - currentContainer.getIndex();
+    int targetIndex = r.getArrayIndex();
+    OjaiLimits.checkArrayIndex(targetIndex);
+    int nullCount = targetIndex - currentContainer.getIndex();
     for (int i = 1; i < nullCount; i++) {
       tokens.add(JsonToken.VALUE_NULL);
     }
-    currentContainer.incrementIndex();
+    currentContainer.setIndex(targetIndex);
   }
 
   @Override

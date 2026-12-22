@@ -27,6 +27,7 @@ import org.ojai.annotation.API.NonNullable;
 import org.ojai.exceptions.DecodingException;
 import org.ojai.exceptions.EncodingException;
 import org.ojai.exceptions.TypeException;
+import org.ojai.util.impl.OjaiLimits;
 
 /**
  * Helper class that provides utility methods to work with {@link DocumentReader}.
@@ -177,6 +178,7 @@ public class DocumentReaders {
 
   private static int addToArrayList(final List<Object> list,
       final Object elem, final int lastIndex, final int currentIndex) {
+    OjaiLimits.checkArrayIndex(currentIndex);
     final int nullCount = currentIndex - lastIndex;
     for (int i = 1; i <= nullCount; i++) {
       list.add(null);
