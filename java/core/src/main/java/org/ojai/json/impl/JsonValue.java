@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.ojai.DocumentReader;
 import org.ojai.Value;
@@ -321,6 +322,7 @@ public class JsonValue implements Value {
 
   @Override
   public long getTimestampAsLong() {
+    checkType(Type.TIMESTAMP);
     return jsonValue;
   }
 
@@ -335,6 +337,7 @@ public class JsonValue implements Value {
 
   @Override
   public int getDateAsInt() {
+    checkType(Type.DATE);
     return (int) jsonValue;
   }
 
@@ -349,6 +352,7 @@ public class JsonValue implements Value {
 
   @Override
   public int getTimeAsInt() {
+    checkType(Type.TIME);
     return (int) jsonValue;
   }
 
@@ -366,6 +370,7 @@ public class JsonValue implements Value {
 
   @Override
   public long getIntervalAsLong() {
+    checkType(Type.INTERVAL);
     return jsonValue;
   }
 
@@ -420,8 +425,41 @@ public class JsonValue implements Value {
   }
 
   @Override
+  public int hashCode() {
+    if (valueType == null) {
+      return 0;
+    }
+    switch (valueType) {
+    case BOOLEAN:
+    case BYTE:
+    case SHORT:
+    case INT:
+    case LONG:
+    case FLOAT:
+    case DOUBLE:
+    case DATE:
+    case TIMESTAMP:
+    case TIME:
+    case INTERVAL:
+      return Objects.hash(valueType, jsonValue);
+    case NULL:
+      return Objects.hash(valueType, objValue);
+    case BINARY:
+    case DECIMAL:
+    case STRING:
+    case MAP:
+    case ARRAY:
+      return Objects.hash(valueType, objValue);
+    default:
+      return 0;
+    }
+  }
+
+  @Override
   public boolean equals(Object obj) {
-    if (obj == null) {
+    if (this == obj) {
+      return true;
+    } else if (obj == null) {
       return valueType == Type.NULL;
     } else if (obj instanceof JsonValue) {
       JsonValue value = (JsonValue) obj;
@@ -442,16 +480,15 @@ public class JsonValue implements Value {
       case INTERVAL:
         return jsonValue == value.jsonValue;
       case NULL:
-        return ((objValue == null) && (value.objValue == null));
       case BINARY:
       case DECIMAL:
       case STRING:
       case MAP:
       case ARRAY:
-        return objValue.equals(value.objValue);
+        return Objects.equals(objValue, value.objValue);
       }
     } else if (obj instanceof String) {
-      return objValue.equals(obj);
+      return valueType == Type.STRING && Objects.equals(objValue, obj);
     } else if (obj instanceof Byte) {
       return obj.equals(getByte());
     } else if (obj instanceof Short) {
@@ -469,30 +506,22 @@ public class JsonValue implements Value {
     } else if (obj instanceof Double) {
       return obj.equals(getDouble());
     } else if (obj instanceof ODate) {
-      /* Internally we store Date, Time and Timestamp objects as long
-       * values. Therefore, it is simpler to compare against that when
-       * obj is of time Date, Time or Timestamp.
-       * However, if the comparison is done with, for example, a date object
-       * date as date.equals(getDate()), the comparison will not be equivalent
-       * since the interval implementation in java is different. It may not
-       * return same result.
-       */
       long dateAsLong = ((ODate)obj).toDaysSinceEpoch();
-      return dateAsLong == jsonValue;
+      return valueType == Type.DATE && dateAsLong == jsonValue;
     } else if (obj instanceof OTime) {
       long timeAsLong = ((OTime)obj).toTimeInMillis();
-      return timeAsLong == jsonValue;
+      return valueType == Type.TIME && timeAsLong == jsonValue;
     } else if (obj instanceof OTimestamp) {
       long timestampAsLong = ((OTimestamp)obj).getMillis();
-      return getTimestampAsLong() == timestampAsLong;
+      return valueType == Type.TIMESTAMP && getTimestampAsLong() == timestampAsLong;
     } else if (obj instanceof OInterval) {
-      return obj.equals(getInterval());
+      return valueType == Type.INTERVAL && obj.equals(getInterval());
     } else if (obj instanceof ByteBuffer) {
-      return obj.equals(getBinary());
+      return valueType == Type.BINARY && obj.equals(getBinary());
     } else if (obj instanceof Map) {
-      return objValue.equals(obj);
+      return valueType == Type.MAP && Objects.equals(objValue, obj);
     } else if (obj instanceof List) {
-      return objValue.equals(obj);
+      return valueType == Type.ARRAY && Objects.equals(objValue, obj);
     } else if (obj instanceof Value) {
       return equals(((Value) obj).getObject());
     }
