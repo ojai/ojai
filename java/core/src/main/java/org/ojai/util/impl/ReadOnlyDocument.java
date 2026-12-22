@@ -17,7 +17,11 @@ package org.ojai.util.impl;
 
 import java.math.BigDecimal;
 import java.nio.ByteBuffer;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -50,7 +54,7 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public Map<String, Object> asMap() {
-    return wrapped.asMap();
+    return wrapMap(wrapped.asMap());
   }
 
   @Override
@@ -110,12 +114,12 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public ByteBuffer getBinary(FieldPath fieldPath) {
-    return wrapped.getBinary(fieldPath);
+    return wrapBinary(wrapped.getBinary(fieldPath));
   }
 
   @Override
   public ByteBuffer getBinary(String fieldPath) {
-    return wrapped.getBinary(fieldPath);
+    return wrapBinary(wrapped.getBinary(fieldPath));
   }
 
   @Override
@@ -220,12 +224,12 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public Value getId() {
-    return wrapped.getId();
+    return wrapValue(wrapped.getId());
   }
 
   @Override
   public ByteBuffer getIdBinary() {
-    return wrapped.getIdBinary();
+    return wrapBinary(wrapped.getIdBinary());
   }
 
   @Override
@@ -265,12 +269,12 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public List<Object> getList(FieldPath fieldPath) {
-    return wrapped.getList(fieldPath);
+    return wrapList(wrapped.getList(fieldPath));
   }
 
   @Override
   public List<Object> getList(String fieldPath) {
-    return wrapped.getList(fieldPath);
+    return wrapList(wrapped.getList(fieldPath));
   }
 
   @Override
@@ -295,12 +299,12 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public Map<String, Object> getMap(FieldPath fieldPath) {
-    return wrapped.getMap(fieldPath);
+    return wrapMap(wrapped.getMap(fieldPath));
   }
 
   @Override
   public Map<String, Object> getMap(String fieldPath) {
-    return wrapped.getMap(fieldPath);
+    return wrapMap(wrapped.getMap(fieldPath));
   }
 
   @Override
@@ -355,12 +359,12 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public Value getValue(FieldPath fieldPath) {
-    return wrapped.getValue(fieldPath);
+    return wrapValue(wrapped.getValue(fieldPath));
   }
 
   @Override
   public Value getValue(String fieldPath) {
-    return wrapped.getValue(fieldPath);
+    return wrapValue(wrapped.getValue(fieldPath));
   }
 
   @Override
@@ -370,7 +374,118 @@ public class ReadOnlyDocument implements Document {
 
   @Override
   public Iterator<Entry<String, Value>> iterator() {
-    return wrapped.iterator();
+    final Iterator<Entry<String, Value>> delegate = wrapped.iterator();
+    return new Iterator<Entry<String, Value>>() {
+      @Override
+      public boolean hasNext() {
+        return delegate.hasNext();
+      }
+
+      @Override
+      public Entry<String, Value> next() {
+        Entry<String, Value> entry = delegate.next();
+        return new AbstractMap.SimpleImmutableEntry<String, Value>(
+            entry.getKey(), wrapValue(entry.getValue()));
+      }
+
+      @Override
+      public void remove() {
+        throw readOnly();
+      }
+    };
+  }
+
+  private static ByteBuffer wrapBinary(ByteBuffer buf) {
+    return buf == null ? null : buf.asReadOnlyBuffer();
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Object wrapObject(Object obj) {
+    if (obj instanceof Document) {
+      return new ReadOnlyDocument((Document) obj);
+    } else if (obj instanceof Map) {
+      return wrapMap((Map<String, Object>) obj);
+    } else if (obj instanceof List) {
+      return wrapList((List<Object>) obj);
+    } else if (obj instanceof ByteBuffer) {
+      return wrapBinary((ByteBuffer) obj);
+    } else if (obj instanceof Value) {
+      return wrapValue((Value) obj);
+    }
+    return obj;
+  }
+
+  private static Map<String, Object> wrapMap(Map<String, Object> map) {
+    if (map == null) {
+      return null;
+    }
+    Map<String, Object> copy = new LinkedHashMap<String, Object>(map.size());
+    for (Entry<String, Object> entry : map.entrySet()) {
+      copy.put(entry.getKey(), wrapObject(entry.getValue()));
+    }
+    return Collections.unmodifiableMap(copy);
+  }
+
+  private static List<Object> wrapList(List<Object> list) {
+    if (list == null) {
+      return null;
+    }
+    List<Object> copy = new ArrayList<Object>(list.size());
+    for (Object elem : list) {
+      copy.add(wrapObject(elem));
+    }
+    return Collections.unmodifiableList(copy);
+  }
+
+  private static Value wrapValue(final Value value) {
+    if (value == null) {
+      return null;
+    }
+    switch (value.getType()) {
+    case MAP:
+    case ARRAY:
+    case BINARY:
+      return new ReadOnlyValue(value);
+    default:
+      return value;
+    }
+  }
+
+  private static final class ReadOnlyValue implements Value {
+    private final Value delegate;
+
+    ReadOnlyValue(Value delegate) {
+      this.delegate = delegate;
+    }
+
+    @Override public Type getType() { return delegate.getType(); }
+    @Override public Object getObject() { return wrapObject(delegate.getObject()); }
+    @Override public byte getByte() { return delegate.getByte(); }
+    @Override public short getShort() { return delegate.getShort(); }
+    @Override public int getInt() { return delegate.getInt(); }
+    @Override public long getLong() { return delegate.getLong(); }
+    @Override public float getFloat() { return delegate.getFloat(); }
+    @Override public double getDouble() { return delegate.getDouble(); }
+    @Override public BigDecimal getDecimal() { return delegate.getDecimal(); }
+    @Override public boolean getBoolean() { return delegate.getBoolean(); }
+    @Override public String getString() { return delegate.getString(); }
+    @Override public OTimestamp getTimestamp() { return delegate.getTimestamp(); }
+    @Override public long getTimestampAsLong() { return delegate.getTimestampAsLong(); }
+    @Override public ODate getDate() { return delegate.getDate(); }
+    @Override public int getDateAsInt() { return delegate.getDateAsInt(); }
+    @Override public OTime getTime() { return delegate.getTime(); }
+    @Override public int getTimeAsInt() { return delegate.getTimeAsInt(); }
+    @Override public OInterval getInterval() { return delegate.getInterval(); }
+    @Override public long getIntervalAsLong() { return delegate.getIntervalAsLong(); }
+    @Override public ByteBuffer getBinary() { return wrapBinary(delegate.getBinary()); }
+    @Override public Map<String, Object> getMap() { return wrapMap(delegate.getMap()); }
+    @Override public List<Object> getList() { return wrapList(delegate.getList()); }
+    @Override public DocumentReader asReader() { return delegate.asReader(); }
+    @Override public String asJsonString() { return delegate.asJsonString(); }
+    @Override public String asJsonString(JsonOptions options) { return delegate.asJsonString(options); }
+    @Override public int hashCode() { return delegate.hashCode(); }
+    @Override public boolean equals(Object obj) { return delegate.equals(obj); }
+    @Override public String toString() { return delegate.toString(); }
   }
 
   private ReadOnlyObjectException readOnly() {
