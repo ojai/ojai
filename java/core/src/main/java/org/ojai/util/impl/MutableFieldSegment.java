@@ -80,7 +80,7 @@ public class MutableFieldSegment implements Comparable<MutableFieldSegment> {
       if (isNamed) {
         return (fieldName == null ? (that.fieldName == null ? 0 : -1) : fieldName.compareTo(that.fieldName));
       } else {
-        return (fieldIndex - that.fieldIndex);
+        return Integer.compare(fieldIndex, that.fieldIndex);
       }
     } else {
       return isNamed ? 1 : -1;

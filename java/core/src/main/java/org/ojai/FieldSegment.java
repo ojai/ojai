@@ -169,7 +169,7 @@ public abstract class FieldSegment implements Comparable<FieldSegment>, JsonStri
     protected int segmentCompareTo(FieldSegment other) {
       if (other instanceof IndexSegment) {
         IndexSegment that = (IndexSegment)other;
-        return this.index - that.index;
+        return Integer.compare(this.index, that.index);
       }
       return other == null? 1 : -1;  // NameSegment sort before IndexSegment
     }

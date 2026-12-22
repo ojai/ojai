@@ -225,7 +225,7 @@ public final class OTime implements Comparable<OTime>, Serializable {
 
   @Override
   public int compareTo(OTime o) {
-    return millisOfDay - o.millisOfDay;
+    return Integer.compare(millisOfDay, o.millisOfDay);
   }
 
   private LocalTime getTime() {

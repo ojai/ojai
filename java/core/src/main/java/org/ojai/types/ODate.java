@@ -189,7 +189,7 @@ public final class ODate implements Comparable<ODate>, Serializable {
 
   @Override
   public int compareTo(ODate o) {
-    return daysSinceEpoch - o.daysSinceEpoch;
+    return Integer.compare(daysSinceEpoch, o.daysSinceEpoch);
   }
 
   private LocalDate getDate() {
