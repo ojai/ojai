@@ -39,7 +39,7 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 public class JacksonHelper {
   public final static Version VERSION;
 
-  public static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final ObjectMapper MAPPER = new ObjectMapper();
   static {
     String version = JacksonHelper.class.getPackage().getImplementationVersion();
     String version_str = version == null ? "<unknown>" : version;
@@ -63,6 +63,14 @@ public class JacksonHelper {
     module.addDeserializer(OTimestamp.class, new TimestampDeserializer());
 
     MAPPER.registerModule(module);
+  }
+
+  public static void writeValue(JsonGenerator gen, Object value) throws IOException {
+    MAPPER.writeValue(gen, value);
+  }
+
+  public static <T> T readValue(JsonParser p, Class<T> valueType) throws IOException {
+    return MAPPER.readValue(p, valueType);
   }
 
   public static class ByteSerializer extends JsonSerializer<Byte> {

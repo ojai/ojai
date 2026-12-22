@@ -15,8 +15,6 @@
  */
 package org.ojai.beans;
 
-import static org.ojai.beans.jackson.JacksonHelper.MAPPER;
-
 import java.io.IOException;
 
 import org.ojai.Document;
@@ -27,6 +25,7 @@ import org.ojai.annotation.API.NonNullable;
 import org.ojai.annotation.API.Nullable;
 import org.ojai.beans.jackson.DocumentGenerator;
 import org.ojai.beans.jackson.DocumentParser;
+import org.ojai.beans.jackson.JacksonHelper;
 import org.ojai.exceptions.DecodingException;
 import org.ojai.exceptions.EncodingException;
 
@@ -39,7 +38,7 @@ public class BeanCodec {
 
     DocumentGenerator gen = new DocumentGenerator(db);
     try {
-      MAPPER.writeValue(gen, bean);
+      JacksonHelper.writeValue(gen, bean);
       return gen.getDocument();
     } catch (Exception e) {
       throw new DecodingException("Failed to convert the java bean to Document", e);
@@ -51,7 +50,7 @@ public class BeanCodec {
     if (dr == null) return null;
 
     try {
-      return MAPPER.readValue(new DocumentParser(dr), beanClass);
+      return JacksonHelper.readValue(new DocumentParser(dr), beanClass);
     } catch (IOException e) {
       throw new EncodingException("Failed to create java bean from Document", e);
     }
