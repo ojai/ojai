@@ -20,7 +20,9 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import org.ojai.Document;
 import org.ojai.DocumentBuilder;
@@ -40,10 +42,9 @@ import org.ojai.json.impl.JsonUtils;
 import org.ojai.json.impl.JsonValueBuilder;
 import org.ojai.store.ValueBuilder;
 import org.ojai.util.Documents;
+import org.ojai.util.impl.OjaiLimits;
 
-import com.google.common.base.Charsets;
 import com.google.common.base.Preconditions;
-import com.google.common.io.Files;
 
 /**
  * This class serves as a factory for a JSON implementation
@@ -74,7 +75,19 @@ public final class Json {
     if (!file.exists() || !file.canRead()) {
       throw new FileNotFoundException("The file " + file.getAbsolutePath() + " could not be read or does not exist.");
     }
-    return newDocument(Files.toString(file, Charsets.UTF_8));
+    long fileSize = file.length();
+    if (fileSize > OjaiLimits.MAX_DOCUMENT_FILE_BYTES) {
+      throw new IOException("Document file size " + fileSize
+          + " exceeds maximum allowed size " + OjaiLimits.MAX_DOCUMENT_FILE_BYTES + " bytes.");
+    }
+    try (InputStream in = Files.newInputStream(file.toPath());
+         DocumentStream stream = newDocumentStream(in)) {
+      java.util.Iterator<Document> it = stream.iterator();
+      if (!it.hasNext()) {
+        throw new DecodingException(new NoSuchElementException("Document file is empty."));
+      }
+      return it.next();
+    }
   }
 
   /**

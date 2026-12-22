@@ -35,6 +35,9 @@ public final class OjaiLimits {
   public static final int MAX_DECIMAL_SCALE =
       Integer.getInteger("org.ojai.maxDecimalScale", 1_000);
 
+  public static final long MAX_DOCUMENT_FILE_BYTES =
+      Long.getLong("org.ojai.maxDocumentFileBytes", 64L * 1024L * 1024L);
+
   private OjaiLimits() {}
 
   public static void checkArrayIndex(int index) {

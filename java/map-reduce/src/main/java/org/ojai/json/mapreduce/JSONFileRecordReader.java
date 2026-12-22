@@ -15,6 +15,7 @@
  */
 package org.ojai.json.mapreduce;
 
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
@@ -38,6 +39,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class JSONFileRecordReader extends RecordReader<LongWritable, Document> {
+
+  public static final String MAX_DECOMPRESSED_BYTES_KEY = "ojai.mapreduce.max.decompressed.bytes";
+  public static final long DEFAULT_MAX_DECOMPRESSED_BYTES = 1024L * 1024L * 1024L;
 
   private static Logger LOG = LoggerFactory.getLogger(JSONFileRecordReader.class);
   private InputStream inputStream;
@@ -116,7 +120,8 @@ public class JSONFileRecordReader extends RecordReader<LongWritable, Document> {
 
     if (codec != null) {
       decompressor = CodecPool.getDecompressor(codec);
-      inputStream = codec.createInputStream(inputStream, decompressor);
+      long maxBytes = job.getLong(MAX_DECOMPRESSED_BYTES_KEY, DEFAULT_MAX_DECOMPRESSED_BYTES);
+      inputStream = new BoundedInputStream(codec.createInputStream(inputStream, decompressor), maxBytes);
     }
 
     start = split.getStart();
@@ -143,6 +148,43 @@ public class JSONFileRecordReader extends RecordReader<LongWritable, Document> {
     }
 
     return hasNextKeyVal;
+  }
+
+  private static final class BoundedInputStream extends FilterInputStream {
+    private final long maxBytes;
+    private long bytesRead;
+
+    BoundedInputStream(InputStream in, long maxBytes) {
+      super(in);
+      this.maxBytes = maxBytes;
+    }
+
+    private void checkLimit(long added) throws IOException {
+      if (maxBytes > 0 && added > 0) {
+        bytesRead += added;
+        if (bytesRead > maxBytes) {
+          throw new IOException("Decompressed input exceeds maximum allowed size " + maxBytes + " bytes.");
+        }
+      }
+    }
+
+    @Override
+    public int read() throws IOException {
+      int b = super.read();
+      if (b != -1) {
+        checkLimit(1);
+      }
+      return b;
+    }
+
+    @Override
+    public int read(byte[] b, int off, int len) throws IOException {
+      int n = super.read(b, off, len);
+      if (n > 0) {
+        checkLimit(n);
+      }
+      return n;
+    }
   }
 
 }
