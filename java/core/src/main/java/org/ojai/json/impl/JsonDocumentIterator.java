@@ -84,7 +84,7 @@ public class JsonDocumentIterator implements Iterator<Document> {
             currentContainer = containerStack.peek();
           }
         } else {
-          throw new DecodingException("Unable to decode document stream: " + containerStack.toString());
+          throw new DecodingException("Unable to decode document stream: unexpected END_MAP at depth " + containerStack.size());
         }
         break;
       case START_ARRAY:
@@ -102,7 +102,7 @@ public class JsonDocumentIterator implements Iterator<Document> {
             currentContainer = containerStack.peek();
           }
         } else {
-          throw new DecodingException("Unable to decode document stream: " + containerStack.toString());
+          throw new DecodingException("Unable to decode document stream: unexpected END_ARRAY at depth " + containerStack.size());
         }
         break;
       case NULL:
@@ -168,7 +168,8 @@ public class JsonDocumentIterator implements Iterator<Document> {
     } else if (currentContainer instanceof JsonList) {
       ((JsonList)currentContainer).add(reader.getArrayIndex(), value);
     } else {
-      throw new DecodingException("Unable to decode document stream: " + currentContainer.toString());
+      throw new DecodingException("Unable to decode document stream: unexpected container type "
+          + (currentContainer == null ? "null" : currentContainer.getType()));
     }
   }
 

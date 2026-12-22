@@ -60,7 +60,7 @@ public final class DriverManager {
         return driver;
       }
     }
-    throw new OjaiException(String.format("No registered driver found for url: '%s'", url));
+    throw new OjaiException(String.format("No registered driver found for url prefix: '%s'", redactUrl(url)));
   }
 
   /**
@@ -94,11 +94,11 @@ public final class DriverManager {
     checkUrl(url);
     for (Driver driver : ojaiDrivers) {
       if (driver.accepts(url)) {
-        logger.debug("URL '{}' was accepted by driver '{}'.", url, driver.getName());
+        logger.debug("URL prefix '{}' was accepted by driver '{}'.", redactUrl(url), driver.getName());
         return driver.connect(url, options);
       }
     }
-    throw new OjaiException(String.format("No registered driver found for url: '%s'", url));
+    throw new OjaiException(String.format("No registered driver found for url prefix: '%s'", redactUrl(url)));
   }
 
   /**
@@ -128,11 +128,23 @@ public final class DriverManager {
   }
 
   private static void checkUrl(String url) {
-    Preconditions.checkNotNull(url);    
+    Preconditions.checkNotNull(url);
     Preconditions.checkArgument(OJAI_PROTOCOL_PATTERN.matcher(url).matches(),
-        "Invalid OJAI connection URL `%s`. "
+        "Invalid OJAI connection URL prefix `%s`. "
         + "A valid OJAI url must be of the form \"ojai:<provider_name>:[optional_connection_parameters]\"",
-        url);
+        redactUrl(url));
+  }
+
+  private static String redactUrl(String url) {
+    if (url == null) {
+      return "null";
+    }
+    int firstColon = url.indexOf(':');
+    if (firstColon < 0) {
+      return "<redacted>";
+    }
+    int secondColon = url.indexOf(':', firstColon + 1);
+    return secondColon < 0 ? url : url.substring(0, secondColon + 1) + "<redacted>";
   }
 
 }

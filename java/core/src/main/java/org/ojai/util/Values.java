@@ -140,7 +140,7 @@ public class Values {
       } catch (NumberFormatException e) {}
       // falls through to throw TypeException
     default:
-      throw new TypeException(value.asJsonString() + " can not be converted to a Number.");
+      throw new TypeException("Value of type " + value.getType() + " can not be converted to a Number.");
     }
   }
 
@@ -170,7 +170,7 @@ public class Values {
       }
       // falls through to throw TypeException
     }
-    throw new TypeException(value.asJsonString() + " can not be converted to a Boolean value.");
+    throw new TypeException("Value of type " + value.getType() + " can not be converted to a Boolean value.");
   }
 
   /**
