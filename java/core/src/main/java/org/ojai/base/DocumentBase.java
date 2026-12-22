@@ -103,7 +103,7 @@ public abstract class DocumentBase implements Document {
 
   @Override
   public Document set(String fieldPath, byte[] value, int off, int len) {
-    return set(FieldPath.parseFrom(fieldPath), value);
+    return set(FieldPath.parseFrom(fieldPath), value, off, len);
   }
 
   @Override
